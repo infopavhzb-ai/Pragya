@@ -2318,7 +2318,6 @@
     const STORE_URL = "https://infopavhzb-ai.github.io/Pragya/";
     const ANALYTICS_STORAGE_KEY = "pb_daily_analytics_v1";
 
-    /* Date-wise App Visit & Install Analytics */
     function getTodayDateStr() {
       const d = new Date();
       const y = d.getFullYear();
@@ -2338,8 +2337,8 @@
 
     function getAnalyticsMap() {
       try {
-        const raw = JSON.parse(localStorage.getItem(ANALYTICS_STORAGE_KEY));
-        if (raw && typeof raw === 'object') return raw;
+        const rawMap = JSON.parse(localStorage.getItem(ANALYTICS_STORAGE_KEY));
+        if (rawMap && typeof rawMap === 'object') return rawMap;
       } catch (e) {}
       return {};
     }
@@ -2354,31 +2353,20 @@
       } catch (e) {}
     }
 
-    /* Direct 1-Click PWA Install Logic */
     let deferredInstallPrompt = null;
-
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
+      const t = document.getElementById('installTopBtn');
+      const f = document.getElementById('installFootBtn');
+      if (t) t.style.display = 'inline-block';
+      if (f) f.style.display = 'inline-block';
     });
 
     window.addEventListener('appinstalled', () => {
       trackAppMetric('installs');
       deferredInstallPrompt = null;
-      const t = document.getElementById('installTopBtn');
-      if (t) t.style.display = 'none';
-      const f = document.getElementById('installFootBtn');
-      if (f) f.style.display = 'none';
     });
-
-    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
-      document.addEventListener('DOMContentLoaded', () => {
-        const t = document.getElementById('installTopBtn');
-        if (t) t.style.display = 'none';
-        const f = document.getElementById('installFootBtn');
-        if (f) f.style.display = 'none';
-      });
-    }
 
     async function triggerAppInstall() {
       if (deferredInstallPrompt) {
@@ -2394,7 +2382,6 @@
       }
     }
 
-    /* My Dukaan Style Digital Visiting Card & Share Functions */
     function shareStore() {
       document.getElementById('shareCardModal').style.display = 'flex';
     }
@@ -2403,7 +2390,6 @@
       const c = document.createElement('canvas');
       c.width = 900; c.height = 540;
       const ctx = c.getContext('2d');
-
       const grad = ctx.createLinearGradient(0, 0, 900, 540);
       grad.addColorStop(0, '#14532d');
       grad.addColorStop(0.6, '#166534');
@@ -2454,7 +2440,6 @@
       ctx.fillStyle = '#bbf7d0';
       ctx.font = '20px sans-serif';
       ctx.fillText('📲 लिंक खोलकर ऊपर "ऐप इंस्टॉल करें" दबाएं और फोन में सेव करें', 450, 478);
-
       return c;
     }
 
@@ -2474,11 +2459,7 @@
           const file = new File([blob], 'Pragya-Bhoomi-Card.png', { type: 'image/png' });
           if (navigator.canShare({ files: [file] })) {
             try {
-              await navigator.share({
-                files: [file],
-                title: 'प्रज्ञा भूमि प्राकृतिक फार्म',
-                text: shareText
-              });
+              await navigator.share({ files: [file], title: 'प्रज्ञा भूमि प्राकृतिक फार्म', text: shareText });
               return;
             } catch (err) {}
           }
@@ -2495,18 +2476,6 @@
       }
     }
 
-    const DEFAULT_CATEGORIES = [
-      { id: "saag", label: "🌿 साग" },
-      { id: "sabji", label: "🥬 सब्जी" },
-      { id: "fruit", label: "🍎 फल" },
-      { id: "salad", label: "🥗 सलाद" },
-      { id: "grain", label: "🌾 अनाज" },
-      { id: "dal", label: "🫘 दाल" },
-      { id: "masala", label: "🌶️ मसाला" },
-      { id: "achar", label: "🫙 अचार" },
-      { id: "other", label: "🍯 अन्य उत्पाद" }
-    ];
-
     const PRODUCT_TYPES = [
       "🌿 100% ऑर्गेनिक",
       "🌱 प्राकृतिक खेती",
@@ -2515,24 +2484,1098 @@
       "📦 नॉन-ऑर्गेनिक"
     ];
 
-    const INITIAL_PRODUCTS = [
-      { id: 101, name: "देसी लाल आलू", unit: "1 किलो", buyPrice: 24, price: 35, mrp: 45, stockQty: 50, cats: ["sabji"], typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🥔", image: "", stock: true },
-      { id: 102, name: "ताज़ी देसी गाजर", unit: "1 किलो", buyPrice: 30, price: 45, mrp: 60, stockQty: 30, cats: ["salad", "sabji", "fruit"], typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🥕", image: "", stock: true },
-      { id: 103, name: "हरी पत्तेदार मूली", unit: "1 किलो", buyPrice: 15, price: 25, mrp: 35, stockQty: 40, cats: ["sabji", "salad", "saag"], typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🥗", image: "", stock: true },
-      { id: 104, name: "ताज़ा देसी पालक साग", unit: "500 ग्राम", buyPrice: 12, price: 20, mrp: 30, stockQty: 25, cats: ["saag", "sabji"], typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🌿", image: "", stock: true },
-      { id: 105, name: "बांस करेल (ताज़ा)", unit: "500 ग्राम", buyPrice: 40, price: 60, mrp: 80, stockQty: 20, cats: ["sabji"], typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🎋", image: "", stock: true },
-      { id: 106, name: "देसी जैविक लहसुन", unit: "250 ग्राम", buyPrice: 50, price: 70, mrp: 90, stockQty: 35, cats: ["masala", "sabji"], typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🧄", image: "", stock: true },
-      { id: 107, name: "शुद्ध देसी हल्दी पाउडर", unit: "250 ग्राम", buyPrice: 60, price: 85, mrp: 110, stockQty: 20, cats: ["masala"], typeLabel: "🏡 घर का बना (Homemade)", emoji: "🌶️", image: "", stock: true },
-      { id: 108, name: "घर का देसी आम का अचार", unit: "500 ग्राम", buyPrice: 95, price: 140, mrp: 180, stockQty: 15, cats: ["achar"], typeLabel: "🏡 घर का बना (Homemade)", emoji: "🫙", image: "", stock: true },
-      { id: 109, name: "प्राकृतिक अरवा चावल", unit: "5 किलो", buyPrice: 260, price: 320, mrp: 375, stockQty: 25, cats: ["grain"], typeLabel: "🌱 प्राकृतिक खेती", emoji: "🍚", image: "", stock: true },
-      { id: 110, name: "पुराना सुगंधित चावल", unit: "5 किलो", buyPrice: 310, price: 380, mrp: 440, stockQty: 20, cats: ["grain"], typeLabel: "🌱 प्राकृतिक खेती", emoji: "🌾", image: "", stock: true },
-      { id: 111, name: "देसी अरहर दाल", unit: "1 किलो", buyPrice: 105, price: 135, mrp: 160, stockQty: 30, cats: ["dal"], typeLabel: "🌱 प्राकृतिक खेती", emoji: "🫘", image: "", stock: true }
-    ];
-
-    const DEFAULT_ADMIN_PIN = "8488"; // 👈 पासवर्ड भूलने पर यहाँ नया पासवर्ड लिखें
+    const DEFAULT_ADMIN_PIN = "8488";
     let storeData = {"adminPin":"8488","offerText":"🎁 कूपन PRAGYA10 पर 10% छूट • सभी ऑर्डर पर होम डिलीवरी बिल्कुल फ्री (₹0)","couponCode":"PRAGYA10","couponPct":10,"delMode":"free_all","delCharge":0,"delMinOrder":0,"payOptionMode":"both","upiId":"Info.pavhzb-2@oksbi","categories":[{"id":"saag","label":"🌿 साग"},{"id":"sabji","label":"🥬 सब्जी"},{"id":"fruit","label":"🍎 फल"},{"id":"salad","label":"🥗 सलाद"},{"id":"grain","label":"🌾 अनाज"},{"id":"dal","label":"🫘 दाल"},{"id":"masala","label":"🌶️ मसाला"},{"id":"achar","label":"🫙 अचार"},{"id":"other","label":"🍯 अन्य उत्पाद"}],"products":[{"id":1796130855000,"name":"लाल आलू","unit":"1 किलो","buyPrice":35,"price":40,"mrp":50,"stockQty":0,"cat":"sabji","cats":["sabji"],"typeLabel":"📦 नॉन-ऑर्गेनिक","emoji":"🌿","image":"data:image/jpeg;base64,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","stock":true},{"id":101,"name":"देसी लाल आलू","unit":"1 किलो","buyPrice":30,"price":40,"mrp":50,"stockQty":50,"cats":["sabji"],"typeLabel":"🌿 100% ऑर्गेनिक","emoji":"🥔","image":"data:image/jpeg;base64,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","stock":true},{"id":102,"name":"ताज़ी देसी गाजर","unit":"1 किलो","buyPrice":30,"price":45,"mrp":60,"stockQty":30,"cats":["salad","sabji","fruit"],"typeLabel":"🌿 100% ऑर्गेनिक","emoji":"🥕","image":"","stock":false},{"id":103,"name":"हरी पत्तेदार मूली","unit":"1 किलो","buyPrice":20,"price":30,"mrp":35,"stockQty":50,"cats":["sabji","salad","saag"],"typeLabel":"🌿 100% ऑर्गेनिक","emoji":"🥗","image":"data:image/jpeg;base64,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VxcOa6nVrs7FW2jSzfUkDd2V0yVjR97KrH1BOd10mUnruo7k6TZask7KO6UuPNdEkjYo9crwxo6uOAuEBq6x36nSuLf3kvlH5cz8lXycJTXtja6R5DWt3JKzt1hq75XNd7G51LDtE1xxqPVxH8u3xWzo7A8gOq3GV3MDGGj3BW0VuYwABgACvGPu5Z2tt5gOHbj5fBgEWD0eeSkP4dvkoYIXiDBySHF2fTcFeoMomDoF3NpmjoFPwVnlm8tHCnE7yNFwbE3+Brv5hdv+iuJZI/New0jtC3f5L1EQjsF98Adgqfxcf4jTyNn0dXarlHttzLmE7/VsJP8A8q1b9G0QpDA24VjAB5QHBrR8AAvSBD6L6IR2Vo6bHHpHbDxqs+iyqqKqJjJCWRHdzvMd+oP+f9bek4CtLYWtdb6cOH3hGM/mtiIgOi7GsACmnTUpxBFYjhQ0nCtHTuBZExuPwjCt4rdTxDAib8VKwi3isRws4MiZHs1oA9FzRFYEREBERBX1fjxyF8dToYfuaR8ioZDGv8UxufL0e92SPcrfw2mQkjc8iuiSlIB8ID3Hks5r52ttnqyrjDnCaFxaTnzMJGfiqWp9jlJI0RjpgYx646lbKSlc/IdA34u2+ShOtXmz7FAXfiO4HwWVo36aVli5KCesb+oxTSDONZw1g+JUiisFLSPE1ykbVzDcQjeMe/8AF8h71qZrbWSjzSDbpnZQ32SfY5yQsZpO9xC/fHG0Oe4SzuwNmhdHiO5klTJbPODq0g+5RZoHwtw9haO6fb2ncOt9RpG/Xkuh8/NfHyR8gHuPQNYT/RdXstwqDimonZ6Oldj5DKmNp8OYkOF8jEhDnP8AKMnGeylU/Cl3qSDPWeCOrY2AfzyVb03AlF5XVZkq3D988uH5FWilpUm0QzJrKbXpZJ48g+5ENZ+X9VOpLbda1wLKdtLH3l8zvyGw/MrbUlmo6RgbFAxgHQDCnNia3kFpGL9Um/4zFFwnDG8S1BM8o+8/fHu6D4K9ht8cTcNYFOwEW0ViGczt0CADouXg4Xaish1CLHRcvDC5og46E0BckQfNITAX1EBOSIgIiICIiAiIgIiICIiBgL5pC+og+aR2XHQ3suaIOowtPRR5LdFI7LgCpqKNQbQm22Bh2jC72U8bBs0LuRNQnbiGNA5LlgIilAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiD//2Q==","stock":true},{"id":104,"name":"ताज़ा देसी पालक साग","unit":"500 ग्राम","buyPrice":12,"price":20,"mrp":30,"stockQty":25,"cats":["saag","sabji"],"typeLabel":"🌿 100% ऑर्गेनिक","emoji":"🌿","image":"","stock":true},{"id":105,"name":"बांस करेल (ताज़ा)","unit":"500 ग्राम","buyPrice":40,"price":60,"mrp":80,"stockQty":20,"cats":["sabji"],"typeLabel":"🌿 100% ऑर्गेनिक","emoji":"🎋","image":"","stock":false},{"id":106,"name":"देसी जैविक लहसुन","unit":"250 ग्राम","buyPrice":50,"price":70,"mrp":90,"stockQty":35,"cats":["masala","sabji"],"typeLabel":"🌿 100% ऑर्गेनिक","emoji":"🧄","image":"","stock":false},{"id":107,"name":"शुद्ध देसी हल्दी पाउडर","unit":"250 ग्राम","buyPrice":60,"price":85,"mrp":110,"stockQty":20,"cats":["masala"],"typeLabel":"🏡 घर का बना (Homemade)","emoji":"🌶️","image":"","stock":false},{"id":108,"name":"घर का देसी आम का अचार","unit":"500 ग्राम","buyPrice":95,"price":140,"mrp":180,"stockQty":15,"cats":["achar"],"typeLabel":"🏡 घर का बना (Homemade)","emoji":"🫙","image":"","stock":false},{"id":109,"name":"प्राकृतिक अरवा चावल","unit":"5 किलो","buyPrice":260,"price":350,"mrp":375,"stockQty":25,"cats":["grain"],"typeLabel":"🌱 प्राकृतिक खेती","emoji":"🍚","image":"","stock":true},{"id":110,"name":"पुराना सुगंधित चावल","unit":"5 किलो","buyPrice":310,"price":380,"mrp":440,"stockQty":20,"cats":["grain"],"typeLabel":"🌱 प्राकृतिक खेती","emoji":"🌾","image":"","stock":true},{"id":111,"name":"देसी अरहर दाल","unit":"1 किलो","buyPrice":105,"price":135,"mrp":160,"stockQty":30,"cats":["dal"],"typeLabel":"🌱 प्राकृतिक खेती","emoji":"🫘","image":"","stock":false}],"orders":[],"ledger":[]};
 
-    </script>
+    let cart = {};
+    let activeCat = 'all';
+    let appliedDiscountPct = 0;
+    let pendingNewPhotoData = "";
 
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
 
+    function persist() {
+      try {
+        localStorage.setItem('pb_dukaan_v13', JSON.stringify(storeData));
+      } catch (e) {
+        alert('⚠️ फोटो का साइज ज्यादा होने से स्टोरेज भर गया है। कृपया छोटी फोटो चुनें।');
+      }
+    }
+
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxSide = 260;
+          let w = img.width, h = img.height;
+          if (w > h) { if (w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; } }
+          else { if (h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; } }
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getCatLabel(catId) {
+      const found = (storeData.categories || []).find(c => c.id === catId);
+      return found ? found.label : catId;
+    }
+
+    function renderCategoryTabs() {
+      const bar = document.getElementById('catBar');
+      if (!bar) return;
+      let html = `<button class="cat-pill ${activeCat === 'all' ? 'active' : ''}" onclick="selectCat('all', this)">सभी उत्पाद</button>`;
+      html += `<button class="cat-pill ${activeCat === 'organic_only' ? 'active' : ''}" onclick="selectCat('organic_only', this)">🌿 100% ऑर्गेनिक</button>`;
+      (storeData.categories || []).forEach(c => {
+        html += `<button class="cat-pill ${activeCat === c.id ? 'active' : ''}" onclick="selectCat('${c.id}', this)">${escHtml(c.label)}</button>`;
+      });
+      bar.innerHTML = html;
+    }
+
+    function renderPublicPromoSection() {
+      const offerBox = document.getElementById('pubPosterOfferBox');
+      const waBody = document.getElementById('pubWaMsgBody');
+      const fbPosterBody = document.getElementById('pubFbPosterBody');
+      if (!offerBox || !waBody || !fbPosterBody) return;
+
+      const cCode = storeData.couponCode || 'PRAGYA10';
+      const cPct = storeData.couponPct || 10;
+      let delLine = `₹${storeData.delMinOrder || 300}+ के ऑर्डर पर फ्री (वरना ₹${storeData.delCharge || 30})`;
+      if (storeData.delMode === 'free_all') delLine = 'सभी ऑर्डर पर बिल्कुल फ्री (₹0)';
+      else if (storeData.delMode === 'fixed_all') delLine = `₹${storeData.delCharge || 30} प्रति ऑर्डर`;
+
+      offerBox.innerText = `🎁 कूपन ${cCode} पर ${cPct}% छूट • ${delLine}`;
+      waBody.innerText =
+`🌱 *प्रज्ञा भूमि प्राकृतिक फार्म* (मेरु BSF, हजारीबाग)
+ताज़ी देशी सब्जी, साग, फल, अनाज, दाल, सलाद, मसाला व अचार सीधे खेत से घर बैठे मंगाएं!
+
+🎁 ऑफर: कूपन कोड *${cCode}* से ${cPct}% छूट
+🚚 होम डिलीवरी: ${delLine}
+📲 ऑनलाइन ऑर्डर व ऐप लिंक: ${STORE_URL}
+📞 WhatsApp / कॉल: 8210481088`;
+
+      fbPosterBody.innerText =
+`खेत की शुद्ध व प्राकृतिक उपज अब आपके फोन पर! 🌿
+प्रज्ञा भूमि प्राकृतिक फार्म (मेरु BSF, हजारीबाग) से ताज़ी सब्जी, साग, फल, अनाज, दाल, मसाला और अचार ऑर्डर करें।
+
+【 पोस्टर रूपरेखा 】
+• हेडिंग: प्रज्ञा भूमि प्राकृतिक फार्म — मेरु (BSF), हजारीबाग
+• ऑफर: कूपन ${cCode} पर ${cPct}% छूट | डिलीवरी: ${delLine}
+• लिंक: ${STORE_URL} | संपर्क: 8210481088
+#PragyaBhoomi #NaturalFarming #Hazaribagh #Meru`;
+    }
+
+    function copyPublicPromo(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const txt = el.innerText;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => alert('✅ कॉपी हो गया!'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        alert('✅ कॉपी हो गया!');
+      }
+    }
+
+    function sharePublicPromoWa(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(el.innerText)}`, '_blank');
+    }
+
+    function updateStoreBanners() {
+      renderPublicPromoSection();
+      const bEl = document.getElementById('offerBanner');
+      if (bEl) bEl.innerText = storeData.offerText || '🎁 कूपन PRAGYA10 पर 10% छूट • सभी ऑर्डर पर होम डिलीवरी बिल्कुल फ्री (₹0)';
+      const dBar = document.getElementById('deliveryRuleBanner');
+      const dTypeSel = document.getElementById('deliveryType');
+      if (!dBar || !dTypeSel || !dTypeSel.options[0]) return;
+      if (storeData.delMode === 'free_all') {
+        dBar.innerText = "🚚 होम डिलीवरी: सभी ऑर्डर पर बिल्कुल फ्री (₹0)";
+        dTypeSel.options[0].text = "🚚 होम डिलीवरी (बिल्कुल फ्री - ₹0)";
+      } else if (storeData.delMode === 'fixed_all') {
+        dBar.innerText = `🚚 होम डिलीवरी चार्ज: ₹${storeData.delCharge} प्रति ऑर्डर`;
+        dTypeSel.options[0].text = `🚚 होम डिलीवरी (चार्ज: ₹${storeData.delCharge})`;
+      } else {
+        dBar.innerText = `🚚 होम डिलीवरी: ₹${storeData.delMinOrder}+ के ऑर्डर पर फ्री (वरना ₹${storeData.delCharge})`;
+        dTypeSel.options[0].text = `🚚 होम डिलीवरी (₹${storeData.delMinOrder}+ पर फ्री, वरना ₹${storeData.delCharge})`;
+      }
+    }
+
+    function selectCat(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('catHeading').innerText =
+        cat === 'all' ? 'सभी उपलब्ध उत्पाद' :
+        cat === 'organic_only' ? '🌿 100% ऑर्गेनिक उत्पाद' : getCatLabel(cat);
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+      const list = document.getElementById('productList');
+      if (!list) return;
+      list.innerHTML = '';
+
+      const visible = (storeData.products || []).filter(p => {
+        if (p.stock === false) return false;
+        const tLabel = p.typeLabel || "🌿 100% ऑर्गेनिक";
+        const pCats = Array.isArray(p.cats) && p.cats.length ? p.cats : (p.cat ? [p.cat] : []);
+        if (activeCat === 'organic_only' && !tLabel.includes('ऑर्गेनिक')) return false;
+        if (activeCat !== 'all' && activeCat !== 'organic_only' && !pCats.includes(activeCat)) return false;
+        if (q) {
+          const catNames = pCats.map(cid => getCatLabel(cid).toLowerCase()).join(' ');
+          if (!p.name.toLowerCase().includes(q) && !catNames.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const cntEl = document.getElementById('itemCountText');
+      if (cntEl) cntEl.innerText = visible.length + " आइटम";
+
+      visible.forEach(p => {
+        const qty = cart[p.id] || 0;
+        const offPct = (p.mrp && p.mrp > p.price) ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+        const tLabel = p.typeLabel || "🌿 100% ऑर्गेनिक";
+        const isNonOrg = tLabel.includes('नॉन-ऑर्गेनिक');
+        const inStock = (p.stockQty === undefined || p.stockQty > 0);
+        const pCats = Array.isArray(p.cats) && p.cats.length ? p.cats : (p.cat ? [p.cat] : []);
+        const catBadgesHtml = pCats.map(cid => `<span class="p-cat-badge">${escHtml(getCatLabel(cid))}</span>`).join('');
+        const thumbHtml = p.image
+          ? `<img src="${p.image}" alt="${escHtml(p.name)}" />`
+          : `<span>${escHtml(p.emoji || '🌱')}</span>`;
+
+        const row = document.createElement('div');
+        row.className = 'p-card';
+        row.innerHTML = `
+          <div class="p-thumb">
+            ${offPct > 0 ? `<span class="discount-tag">${offPct}% OFF</span>` : ''}
+            ${thumbHtml}
+          </div>
+          <div class="p-details">
+            <div class="badges-row">
+              <span class="${isNonOrg ? 'p-tag-nonorg' : 'p-tag'}">${escHtml(tLabel)}</span>
+              ${catBadgesHtml}
+              ${p.stockQty !== undefined ? `<span class="p-stock-badge">स्टॉक: ${p.stockQty}</span>` : ''}
+            </div>
+            <div class="p-name">${escHtml(p.name)}</div>
+            <div class="p-unit">${escHtml(p.unit)}</div>
+            <div class="p-price-row">
+              <span class="p-price">₹${p.price}</span>
+              ${p.mrp && p.mrp > p.price ? `<span class="p-mrp">₹${p.mrp}</span>` : ''}
+            </div>
+          </div>
+          <div>
+            ${!inStock ? `<span class="out-btn">स्टॉक खत्म</span>` : (qty === 0
+              ? `<button class="add-btn" onclick="updateQty(${p.id}, 1)">ADD +</button>`
+              : `<div class="stepper"><button onclick="updateQty(${p.id}, -1)">−</button><span>${qty}</span><button onclick="updateQty(${p.id}, 1)">+</button></div>`
+            )}
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function updateQty(id, delta) {
+      const p = (storeData.products || []).find(x => x.id == id);
+      const next = (cart[id] || 0) + delta;
+      if (p && p.stockQty !== undefined && next > p.stockQty) {
+        alert(`अभी केवल ${p.stockQty} स्टॉक ही उपलब्ध है!`);
+        return;
+      }
+      cart[id] = next;
+      if (cart[id] <= 0) delete cart[id];
+      renderProducts();
+      updateBill();
+    }
+
+    function applyCoupon() {
+      const code = document.getElementById('couponInput').value.trim().toUpperCase();
+      if (storeData.couponCode && code === storeData.couponCode.toUpperCase()) {
+        appliedDiscountPct = Number(storeData.couponPct) || 0;
+        alert(`🎉 ${appliedDiscountPct}% छूट लागू हो गई!`);
+      } else {
+        appliedDiscountPct = 0;
+        alert('❌ अमान्य कूपन कोड');
+      }
+      updateBill();
+    }
+
+    function calculateDelivery(afterDiscount) {
+      const dType = document.getElementById('deliveryType').value;
+      if (dType === 'pickup' || afterDiscount === 0) return 0;
+      if (storeData.delMode === 'free_all') return 0;
+      if (storeData.delMode === 'fixed_all') return Number(storeData.delCharge) || 0;
+      return afterDiscount >= (Number(storeData.delMinOrder) || 0) ? 0 : (Number(storeData.delCharge) || 0);
+    }
+
+    function updateBill() {
+      let count = 0, subtotal = 0, lines = [];
+      for (const id in cart) {
+        const p = (storeData.products || []).find(x => x.id == id);
+        if (p) {
+          count += cart[id];
+          subtotal += p.price * cart[id];
+          lines.push(`• ${escHtml(p.name)} (${escHtml(p.unit)}) × ${cart[id]} = ₹${p.price * cart[id]}`);
+        }
+      }
+      const discountAmt = Math.round((subtotal * appliedDiscountPct) / 100);
+      const afterDiscount = subtotal - discountAmt;
+      const delivery = calculateDelivery(afterDiscount);
+      const total = afterDiscount + delivery;
+
+      const fc = document.getElementById('floatingCart');
+      if (fc) {
+        if (count > 0) {
+          fc.style.display = 'flex';
+          document.getElementById('fcItems').innerText = `${count} आइटम टोकरी में`;
+          document.getElementById('fcTotal').innerText = total;
+        } else {
+          fc.style.display = 'none';
+        }
+      }
+
+      const bill = document.getElementById('billSummary');
+      if (bill) {
+        if (count === 0) {
+          bill.innerHTML = 'आपकी टोकरी खाली है। ऊपर से उत्पाद जोड़ें।';
+        } else {
+          bill.innerHTML = `${lines.join('<br>')}<hr style="margin:8px 0;border:0;border-top:1px dashed #cbd5e1;">सामान: <strong>₹${subtotal}</strong><br>${discountAmt > 0 ? `छूट: <strong>−₹${discountAmt}</strong><br>` : ''}डिलीवरी: <strong>${delivery === 0 ? 'फ्री (₹0)' : '₹' + delivery}</strong><br><span style="font-size:16px;color:#14532d;">कुल राशि: <strong>₹${total}</strong></span>`;
+        }
+      }
+
+      const modeEl = document.getElementById('paymentMode');
+      const mode = modeEl ? modeEl.value : 'COD';
+      const qrPanel = document.getElementById('qrPanel');
+      const upiId = (storeData.upiId || 'Info.pavhzb-2@oksbi').trim();
+      if (qrPanel) {
+        if (mode === 'UPI') {
+          qrPanel.style.display = 'block';
+          document.getElementById('qrAmount').innerText = total;
+          const btnAmt = document.getElementById('upiBtnAmt');
+          if (btnAmt) btnAmt.innerText = total;
+          const subAmt = document.getElementById('qrSubAmt');
+          if (subAmt) subAmt.innerText = total;
+          const dispUpi = document.getElementById('displayUpiId');
+          if (dispUpi) dispUpi.innerText = upiId;
+          const upi = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Pragya Bhoomi Farm')}&am=${total}&cu=INR`;
+          document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upi)}`;
+          const payBtn = document.getElementById('directUpiPayBtn');
+          if (payBtn) payBtn.href = upi;
+        } else {
+          qrPanel.style.display = 'none';
+        }
+      }
+    }
+
+    function renderPaymentModeOptions() {
+      const sel = document.getElementById('paymentMode');
+      if (!sel) return;
+      const prev = sel.value;
+      const optMode = storeData.payOptionMode || 'both';
+      if (optMode === 'online') {
+        sel.innerHTML = `<option value="UPI">💳 ऑनलाइन पेमेंट (UPI / बारकोड QR)</option>`;
+      } else if (optMode === 'cod') {
+        sel.innerHTML = `<option value="COD">💵 Cash on Delivery (डिलीवरी पर नकद)</option>`;
+      } else {
+        sel.innerHTML = `
+          <option value="COD">💵 Cash on Delivery (डिलीवरी पर नकद)</option>
+          <option value="UPI">💳 पहले ऑनलाइन पेमेंट (UPI / बारकोड QR)</option>
+        `;
+        if (prev === 'UPI' || prev === 'COD') sel.value = prev;
+      }
+      updateBill();
+    }
+
+    function toggleQrCodeBox() {
+      const box = document.getElementById('qrImgBox');
+      const btn = document.getElementById('toggleQrBtn');
+      if (!box || !btn) return;
+      const isHidden = box.style.display === 'none' || box.style.display === '';
+      if (isHidden) {
+        box.style.display = 'block';
+        btn.innerText = '🙈 बारकोड / QR कोड छुपाएं';
+      } else {
+        box.style.display = 'none';
+        btn.innerText = '📷 बारकोड / QR कोड दिखाएं (स्कैन करने हेतु)';
+      }
+    }
+
+    function checkCartBeforeUpi() {
+      let hasItems = false;
+      for (const id in cart) { if (cart[id] > 0) hasItems = true; }
+      if (!hasItems) {
+        alert('कृपया पहले ऊपर से सामान टोकरी में जोड़ें!');
+        return false;
+      }
+      return true;
+    }
+
+    function placeWhatsAppOrder() {
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const addr = document.getElementById('custAddress').value.trim();
+      const mode = document.getElementById('paymentMode').value;
+      const txnInput = document.getElementById('txnIdInput');
+      const txnId = txnInput ? txnInput.value.trim() : '';
+      let lines = [], orderItems = [], subtotal = 0, costTotal = 0;
+      for (const id in cart) {
+        const p = (storeData.products || []).find(x => x.id == id);
+        if (p) {
+          subtotal += p.price * cart[id];
+          costTotal += (Number(p.buyPrice) || 0) * cart[id];
+          lines.push(`${p.name} (${p.unit}) x ${cart[id]} = ₹${p.price * cart[id]}`);
+          orderItems.push({ id: p.id, name: p.name, qty: cart[id], sellPrice: p.price, buyPrice: Number(p.buyPrice) || 0 });
+        }
+      }
+      if (!lines.length || !name || !phone || !addr) { alert('कृपया सामान चुनें और नाम, मोबाइल व पता भरें!'); return; }
+      if (mode === 'UPI' && !txnId) {
+        alert('कृपया ऑनलाइन पेमेंट करने के बाद Transaction ID / UTR नंबर दर्ज करें!');
+        if (txnInput) txnInput.focus();
+        return;
+      }
+      const discountAmt = Math.round((subtotal * appliedDiscountPct) / 100);
+      const delivery = calculateDelivery(subtotal - discountAmt);
+      const total = subtotal - discountAmt + delivery;
+
+      const orderObj = {
+        orderId: 'ORD-' + String(Date.now()).slice(-5),
+        date: new Date().toLocaleString('hi-IN'),
+        customer: name,
+        phone: phone,
+        address: addr,
+        items: orderItems,
+        itemsSummary: lines.join(', '),
+        subtotal: subtotal - discountAmt,
+        costTotal: costTotal,
+        delivery: delivery,
+        total: total,
+        paymentMode: mode,
+        txnId: mode === 'UPI' ? txnId : '',
+        status: 'Pending'
+      };
+      storeData.orders.unshift(orderObj);
+      persist();
+
+      const payInfoWa = mode === 'UPI'
+        ? `ऑनलाइन UPI पेमेंट (Paid)\n*Transaction ID / UTR:* ${txnId}`
+        : `Cash on Delivery (डिलीवरी पर नकद)`;
+
+      const text = `🌱 *नया ऑर्डर (${orderObj.orderId}) - प्रज्ञा भूमि प्राकृतिक फार्म*\n*ग्राहक:* ${name} (${phone})\n*पता:* ${addr}\n\n${lines.join('\n')}\n\n*डिलीवरी:* ₹${delivery}\n*कुल:* ₹${total}\n*पेमेंट:* ${payInfoWa}`;
+      window.open(`https://wa.me/918210481088?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function getActiveAdminPin() {
+      return String(storeData.adminPin || DEFAULT_ADMIN_PIN || "8488").trim();
+    }
+
+    function openAdmin() {
+      const entered = prompt('🔐 एडमिन पासवर्ड / PIN दर्ज करें:');
+      if (entered === null) return;
+      if (entered.trim() !== getActiveAdminPin()) {
+        alert('❌ गलत पासवर्ड!');
+        return;
+      }
+      const box = document.getElementById('adminBox');
+      box.style.display = 'block';
+      document.getElementById('admDelMode').value = storeData.delMode || 'free_all';
+      document.getElementById('admDelCharge').value = storeData.delCharge || 0;
+      document.getElementById('admDelMinOrder').value = storeData.delMinOrder || 0;
+      document.getElementById('admOfferText').value = storeData.offerText || '';
+      document.getElementById('admCouponCode').value = storeData.couponCode || '';
+      document.getElementById('admCouponPct').value = storeData.couponPct || 0;
+      if (document.getElementById('admPayOptionMode')) document.getElementById('admPayOptionMode').value = storeData.payOptionMode || 'both';
+      if (document.getElementById('admUpiId')) document.getElementById('admUpiId').value = storeData.upiId || 'Info.pavhzb-2@oksbi';
+      applyAnalyticsPreset('today');
+      refreshAdminViews();
+      box.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function closeAdmin() {
+      const box = document.getElementById('adminBox');
+      if (box) box.style.display = 'none';
+    }
+
+    function changeAdminPassword() {
+      const oldPin = document.getElementById('admOldPin').value.trim();
+      const newPin = document.getElementById('admNewPin').value.trim();
+      const confirmPin = document.getElementById('admConfirmPin').value.trim();
+      if (oldPin !== getActiveAdminPin()) {
+        alert('❌ पुराना पासवर्ड गलत है!');
+        return;
+      }
+      if (!newPin || newPin.length < 4) {
+        alert('⚠️ नया पासवर्ड कम से कम 4 अंक या अक्षर का रखें!');
+        return;
+      }
+      if (newPin !== confirmPin) {
+        alert('❌ नया पासवर्ड और कन्फर्म पासवर्ड मेल नहीं खा रहे हैं!');
+        return;
+      }
+      storeData.adminPin = newPin;
+      persist();
+      document.getElementById('admOldPin').value = '';
+      document.getElementById('admNewPin').value = '';
+      document.getElementById('admConfirmPin').value = '';
+      alert('✅ पासवर्ड बदल गया! लाइव स्टोर पर लागू करने के लिए नीचे "⬇️ अपडेटेड index.html डाउनलोड करें" दबाकर GitHub पर अपलोड करें।');
+    }
+
+    function switchAdmTab(tabName, btn) {
+      document.querySelectorAll('.adm-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.adm-pane').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const pane = document.getElementById('pane_' + tabName);
+      if (pane) pane.classList.add('active');
+      refreshAdminViews();
+    }
+
+    function refreshAdminViews() {
+      populateCategorySelects();
+      renderAdminProducts();
+      renderOrdersList();
+      renderLedgerView();
+      renderAnalyticsReport();
+      renderPromoTemplates();
+      renderAdminCategories();
+    }
+
+    function populateCategorySelects() {
+      const newMultiWrap = document.getElementById('newCatMultiWrap');
+      if (newMultiWrap) {
+        const prevChecked = Array.from(document.querySelectorAll('input[name="newCatChk"]:checked')).map(el => el.value);
+        newMultiWrap.innerHTML = (storeData.categories || []).map(c => `
+          <label class="multi-cat-pill">
+            <input type="checkbox" name="newCatChk" value="${c.id}" ${prevChecked.includes(c.id) ? 'checked' : ''} />
+            <span>${escHtml(c.label)}</span>
+          </label>
+        `).join('');
+      }
+      const purSel = document.getElementById('purProdSel');
+      if (purSel) {
+        purSel.innerHTML = (storeData.products || []).map(p => `<option value="${p.id}">${escHtml(p.name)} (${escHtml(p.unit)})</option>`).join('');
+      }
+    }
+
+    function toggleProdCat(idx, catId, isChecked) {
+      const p = storeData.products[idx];
+      if (!p) return;
+      let arr = Array.isArray(p.cats) ? [...p.cats] : (p.cat ? [p.cat] : []);
+      if (isChecked) {
+        if (!arr.includes(catId)) arr.push(catId);
+      } else {
+        if (arr.length <= 1) {
+          alert('कम से कम एक प्रकार/कैटेगरी चुनना ज़रूरी है!');
+          renderAdminProducts();
+          return;
+        }
+        arr = arr.filter(id => id !== catId);
+      }
+      p.cats = arr;
+      p.cat = arr[0];
+      persist();
+      renderProducts();
+    }
+
+    function renderAdminCategories() {
+      const wrap = document.getElementById('admCatChips');
+      if (!wrap) return;
+      wrap.innerHTML = (storeData.categories || []).map((c, idx) => `
+        <span class="cat-chip">
+          ${escHtml(c.label)}
+          <button type="button" onclick="deleteCategory(${idx})" style="border:none;background:none;color:#dc2626;font-weight:800;cursor:pointer;">×</button>
+        </span>
+      `).join('');
+    }
+
+    function addCustomCategory() {
+      const val = document.getElementById('newCatNameInput').value.trim();
+      if (!val) { alert('कैटेगरी का नाम लिखें!'); return; }
+      const id = 'cat_' + Date.now();
+      storeData.categories.push({ id, label: val });
+      document.getElementById('newCatNameInput').value = '';
+      persist();
+      renderCategoryTabs();
+      refreshAdminViews();
+      alert(`✅ "${val}" कैटेगरी जुड़ गई!`);
+    }
+
+    function deleteCategory(idx) {
+      if (storeData.categories.length <= 1) { alert('कम से कम एक कैटेगरी रहना ज़रूरी है!'); return; }
+      if (!confirm('क्या आप इस कैटेगरी को हटाना चाहते हैं?')) return;
+      storeData.categories.splice(idx, 1);
+      persist();
+      renderCategoryTabs();
+      refreshAdminViews();
+    }
+
+    function handleNewPhoto(input) {
+      if (!input.files || !input.files[0]) return;
+      compressImageFile(input.files[0], function(dataUrl) {
+        pendingNewPhotoData = dataUrl;
+        document.getElementById('newPhotoPreview').src = dataUrl;
+        document.getElementById('newPhotoPreviewWrap').style.display = 'flex';
+      });
+    }
+
+    function clearNewPhoto() {
+      pendingNewPhotoData = "";
+      document.getElementById('newPhotoInput').value = "";
+      document.getElementById('newPhotoPreviewWrap').style.display = 'none';
+    }
+
+    function changeExistingPhoto(idx, input) {
+      if (!input.files || !input.files[0]) return;
+      compressImageFile(input.files[0], function(dataUrl) {
+        storeData.products[idx].image = dataUrl;
+        persist();
+        renderProducts();
+        renderAdminProducts();
+      });
+    }
+
+    function removeExistingPhoto(idx) {
+      storeData.products[idx].image = "";
+      persist();
+      renderProducts();
+      renderAdminProducts();
+    }
+
+    function liveUpdateField(idx, field, value) {
+      if (!storeData.products[idx]) return;
+      if (field === 'buyPrice' || field === 'price' || field === 'mrp' || field === 'stockQty') {
+        storeData.products[idx][field] = parseInt(value) || 0;
+      } else if (field === 'stock') {
+        storeData.products[idx][field] = Boolean(value);
+      } else {
+        storeData.products[idx][field] = value;
+      }
+      if (field === 'name') {
+        const titleEl = document.getElementById(`adm_title_${idx}`);
+        if (titleEl) titleEl.innerText = `#${idx + 1} ${value || 'बिना नाम'}`;
+      }
+      if (field === 'price' || field === 'buyPrice' || field === 'stockQty') {
+        const p = storeData.products[idx];
+        const infoEl = document.getElementById(`adm_profit_${idx}`);
+        if (infoEl) infoEl.innerHTML = `मुनाफा: <b>₹${p.price - (p.buyPrice || 0)}</b> | स्टॉक: <b>${p.stockQty ?? 0}</b>`;
+      }
+      persist();
+      renderProducts();
+      updateBill();
+    }
+
+    function renderAdminProducts() {
+      const wrap = document.getElementById('admProductList');
+      if (!wrap) return;
+      wrap.innerHTML = (storeData.products || []).map((p, i) => {
+        const pCats = Array.isArray(p.cats) && p.cats.length ? p.cats : (p.cat ? [p.cat] : []);
+        const catChecksHtml = (storeData.categories || []).map(c => `
+          <label class="multi-cat-pill">
+            <input type="checkbox" ${pCats.includes(c.id) ? 'checked' : ''}
+              onchange="toggleProdCat(${i}, '${c.id}', this.checked)" />
+            <span>${escHtml(c.label)}</span>
+          </label>
+        `).join('');
+
+        const curType = p.typeLabel || "🌿 100% ऑर्गेनिक";
+        const typeOptions = PRODUCT_TYPES.map(t =>
+          `<option value="${escHtml(t)}" ${curType === t ? 'selected' : ''}>${escHtml(t)}</option>`
+        ).join('');
+
+        const previewHtml = p.image
+          ? `<img src="${p.image}" alt="" />`
+          : `<span>${escHtml(p.emoji || '🌱')}</span>`;
+
+        return `
+        <div class="admin-item-row">
+          <div class="admin-item-top">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="adm-preview-box">${previewHtml}</div>
+              <div>
+                <div id="adm_title_${i}" style="font-size:13px;">#${i + 1} ${escHtml(p.name)}</div>
+                <div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;">
+                  <label class="photo-btn">
+                    📷 फोटो बदलें
+                    <input type="file" accept="image/*" style="display:none;" onchange="changeExistingPhoto(${i}, this)" />
+                  </label>
+                  ${p.image ? `<button type="button" class="clear-photo-btn" onclick="removeExistingPhoto(${i})">फोटो हटाएं</button>` : ''}
+                </div>
+              </div>
+            </div>
+            <button type="button" class="del-btn" onclick="deleteProduct(${i})">🗑️ हटाएं</button>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <span class="adm-lbl">✏️ उत्पाद का पूरा नाम (यहाँ बदलें)</span>
+            <input type="text" id="adm_name_${i}" class="adm-input" value="${escHtml(p.name)}"
+              oninput="liveUpdateField(${i}, 'name', this.value)"
+              onchange="liveUpdateField(${i}, 'name', this.value)"
+              placeholder="उत्पाद का नया नाम लिखें" />
+          </div>
+
+          <div class="admin-grid-2" style="margin-bottom:8px;">
+            <div>
+              <span class="adm-lbl">मात्रा / यूनिट</span>
+              <input type="text" id="adm_unit_${i}" class="adm-input" value="${escHtml(p.unit)}"
+                oninput="liveUpdateField(${i}, 'unit', this.value)"
+                onchange="liveUpdateField(${i}, 'unit', this.value)" />
+            </div>
+            <div>
+              <span class="adm-lbl">आइकन (इमोजी)</span>
+              <input type="text" id="adm_emoji_${i}" class="adm-input" value="${escHtml(p.emoji || '🌱')}"
+                oninput="liveUpdateField(${i}, 'emoji', this.value)"
+                onchange="liveUpdateField(${i}, 'emoji', this.value)" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <span class="adm-lbl">उत्पाद के प्रकार / कैटेगरी (एक या एक से अधिक चुनें):</span>
+            <div class="multi-cat-grid">${catChecksHtml}</div>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <span class="adm-lbl">खेती / गुणवत्ता टैग</span>
+            <select id="adm_type_${i}" class="adm-input" onchange="liveUpdateField(${i}, 'typeLabel', this.value)">${typeOptions}</select>
+          </div>
+
+          <div class="admin-grid-3" style="margin-bottom:8px;">
+            <div>
+              <span class="adm-lbl">खरीद दर (₹)</span>
+              <input type="number" id="adm_b_${i}" class="adm-input" value="${p.buyPrice || 0}"
+                oninput="liveUpdateField(${i}, 'buyPrice', this.value)" />
+            </div>
+            <div>
+              <span class="adm-lbl">बिक्री दर (₹)</span>
+              <input type="number" id="adm_p_${i}" class="adm-input" value="${p.price}"
+                oninput="liveUpdateField(${i}, 'price', this.value)" />
+            </div>
+            <div>
+              <span class="adm-lbl">MRP / स्टॉक</span>
+              <div style="display:flex;gap:4px;">
+                <input type="number" id="adm_m_${i}" class="adm-input" value="${p.mrp || p.price}" title="MRP"
+                  oninput="liveUpdateField(${i}, 'mrp', this.value)" />
+                <input type="number" id="adm_q_${i}" class="adm-input" value="${p.stockQty ?? 0}" title="स्टॉक"
+                  oninput="liveUpdateField(${i}, 'stockQty', this.value)" />
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;padding-top:6px;border-top:1px dashed #e5e7eb;">
+            <span id="adm_profit_${i}">मुनाफा: <b>₹${(p.price - (p.buyPrice || 0))}</b> | स्टॉक: <b>${p.stockQty ?? 0}</b></span>
+            <label style="font-weight:700;"><input type="checkbox" id="adm_s_${i}" ${p.stock !== false ? 'checked' : ''}
+              onchange="liveUpdateField(${i}, 'stock', this.checked)" /> दुकान में दिखाएं</label>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function deleteProduct(i) {
+      if (!confirm('क्या आप वाकई इस उत्पाद को हटाना चाहते हैं?')) return;
+      storeData.products.splice(i, 1);
+      persist();
+      renderProducts();
+      refreshAdminViews();
+    }
+
+    function addNewProduct() {
+      const name = document.getElementById('newName').value.trim();
+      const unit = document.getElementById('newUnit').value.trim();
+      const price = parseInt(document.getElementById('newPrice').value);
+      const buyPrice = parseInt(document.getElementById('newBuyPrice').value) || 0;
+      const stockQty = parseInt(document.getElementById('newStockQty').value) || 0;
+      const emoji = document.getElementById('newEmoji').value.trim() || '🌱';
+      const selectedCats = Array.from(document.querySelectorAll('input[name="newCatChk"]:checked')).map(el => el.value);
+      const typeLabel = document.getElementById('newType').value;
+
+      if (!name || !unit || !price) { alert('कृपया उत्पाद का नाम, मात्रा और बिक्री मूल्य भरें!'); return; }
+      if (!selectedCats.length) { alert('कृपया कम से कम एक प्रकार/कैटेगरी चुनें!'); return; }
+
+      const newProd = {
+        id: Date.now(),
+        name,
+        unit,
+        buyPrice,
+        price,
+        mrp: parseInt(document.getElementById('newMrp').value) || price,
+        stockQty,
+        cat: selectedCats[0],
+        cats: selectedCats,
+        typeLabel,
+        emoji,
+        image: pendingNewPhotoData || "",
+        stock: true
+      };
+      storeData.products.unshift(newProd);
+
+      if (stockQty > 0 && buyPrice > 0) {
+        storeData.ledger.unshift({
+          type: 'BUY',
+          date: new Date().toLocaleString('hi-IN'),
+          title: `स्टॉक खरीद: ${name} (${stockQty} × ₹${buyPrice})`,
+          amount: stockQty * buyPrice
+        });
+      }
+
+      document.getElementById('newName').value = '';
+      document.getElementById('newUnit').value = '';
+      document.getElementById('newPrice').value = '';
+      document.getElementById('newBuyPrice').value = '';
+      document.getElementById('newMrp').value = '';
+      document.querySelectorAll('input[name="newCatChk"]').forEach(el => { el.checked = false; });
+      clearNewPhoto();
+
+      persist();
+      renderProducts();
+      refreshAdminViews();
+      alert(`✅ "${name}" सफलतापूर्वक जोड़ दिया गया!`);
+    }
+
+    function renderOrdersList() {
+      const wrap = document.getElementById('ordersListWrap');
+      if (!wrap) return;
+      if (!storeData.orders.length) {
+        wrap.innerHTML = '<p style="font-size:12px;color:#6b7280;">अभी तक कोई ऑर्डर दर्ज नहीं हुआ है।</p>';
+        return;
+      }
+      wrap.innerHTML = storeData.orders.map((o, idx) => `
+        <div class="admin-item-row">
+          <div class="admin-item-top">
+            <span>${escHtml(o.orderId)} • ${escHtml(o.customer)} (${escHtml(o.phone)})</span>
+            ${o.status === 'Delivered'
+              ? `<span class="status-badge-delivered">✅ Delivered</span>`
+              : `<span class="status-badge-pending">⏳ Pending</span>`
+            }
+          </div>
+          <p style="font-size:11px;color:#4b5563;margin-bottom:4px;">📅 ${escHtml(o.date)} | 📍 ${escHtml(o.address)}</p>
+          <p style="font-size:12px;margin-bottom:6px;">🛒 ${escHtml(o.itemsSummary)}</p>
+          ${o.paymentMode === 'UPI' ? `<p style="font-size:11.5px;color:#15803d;font-weight:700;margin-bottom:6px;">💳 ऑनलाइन UPI Paid | 🧾 Txn ID: ${escHtml(o.txnId || '-')}</p>` : `<p style="font-size:11px;color:#92400e;font-weight:700;margin-bottom:6px;">💵 Cash on Delivery (COD)</p>`}
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:13px;color:#14532d;">बिल: ₹${o.total}</strong>
+            ${o.status !== 'Delivered'
+              ? `<button class="deliver-btn" onclick="markOrderDelivered(${idx})">✔ Delivered मार्क करें</button>`
+              : `<span style="font-size:11px;color:#15803d;">स्टॉक व बहीखाता अपडेटेड</span>`
+            }
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function markOrderDelivered(idx) {
+      const o = storeData.orders[idx];
+      if (!o || o.status === 'Delivered') return;
+      o.status = 'Delivered';
+      o.deliveredAt = new Date().toLocaleString('hi-IN');
+
+      (o.items || []).forEach(it => {
+        const prod = storeData.products.find(p => p.id == it.id);
+        if (prod && prod.stockQty !== undefined) {
+          prod.stockQty = Math.max(0, Number(prod.stockQty) - Number(it.qty));
+        }
+      });
+
+      storeData.ledger.unshift({
+        type: 'SELL',
+        date: o.deliveredAt,
+        title: `बिक्री (${o.orderId} - ${o.customer})`,
+        amount: o.subtotal,
+        cost: o.costTotal || 0,
+        profit: (o.subtotal - (o.costTotal || 0))
+      });
+
+      persist();
+      renderProducts();
+      refreshAdminViews();
+      alert(`✅ ऑर्डर ${o.orderId} Delivered हो गया और स्टॉक घट गया!`);
+    }
+
+    function recordPurchase() {
+      const pid = document.getElementById('purProdSel').value;
+      const qty = parseInt(document.getElementById('purQty').value) || 0;
+      const rate = parseInt(document.getElementById('purRate').value) || 0;
+      const prod = storeData.products.find(p => p.id == pid);
+      if (!prod || qty <= 0 || rate <= 0) { alert('उत्पाद, मात्रा और खरीद दर सही भरें!'); return; }
+
+      prod.stockQty = (Number(prod.stockQty) || 0) + qty;
+      prod.buyPrice = rate;
+
+      storeData.ledger.unshift({
+        type: 'BUY',
+        date: new Date().toLocaleString('hi-IN'),
+        title: `स्टॉक खरीद: ${prod.name} (${qty} × ₹${rate})`,
+        amount: qty * rate
+      });
+
+      document.getElementById('purQty').value = '';
+      document.getElementById('purRate').value = '';
+      persist();
+      renderProducts();
+      refreshAdminViews();
+      alert(`✅ ${prod.name} का स्टॉक बढ़कर ${prod.stockQty} हो गया!`);
+    }
+
+    function renderLedgerView() {
+      let totalBuy = 0, totalSell = 0, totalProfit = 0;
+      (storeData.ledger || []).forEach(entry => {
+        if (entry.type === 'BUY') totalBuy += Number(entry.amount) || 0;
+        if (entry.type === 'SELL') {
+          totalSell += Number(entry.amount) || 0;
+          totalProfit += Number(entry.profit) || 0;
+        }
+      });
+      document.getElementById('statTotalBuy').innerText = '₹' + totalBuy;
+      document.getElementById('statTotalSell').innerText = '₹' + totalSell;
+      document.getElementById('statTotalProfit').innerText = '₹' + totalProfit;
+
+      const hist = document.getElementById('ledgerHistoryWrap');
+      if (!storeData.ledger.length) {
+        hist.innerHTML = '<p style="font-size:12px;color:#6b7280;">अभी तक कोई खरीद या बिक्री दर्ज नहीं हुई है।</p>';
+        return;
+      }
+      hist.innerHTML = storeData.ledger.map(l => `
+        <div class="admin-item-row" style="padding:8px 10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+            <span>${l.type === 'BUY' ? '🔴' : '🟢'} ${escHtml(l.title)}</span>
+            <span>${l.type === 'BUY' ? '-₹' + l.amount : '+₹' + l.amount}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:#6b7280;margin-top:3px;">
+            <span>${escHtml(l.date)}</span>
+            ${l.type === 'SELL' ? `<span style="color:#15803d;font-weight:700;">मुनाफा: ₹${l.profit}</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function applyAnalyticsPreset(preset) {
+      const today = getTodayDateStr();
+      const fromEl = document.getElementById('anaFromDate');
+      const toEl = document.getElementById('anaToDate');
+      if (!fromEl || !toEl) return;
+
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.getElementById('preset_' + preset);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      const map = getAnalyticsMap();
+      const allDates = Object.keys(map).sort();
+
+      if (preset === 'today') {
+        fromEl.value = today;
+        toEl.value = today;
+      } else if (preset === '7d') {
+        fromEl.value = getOffsetDateStr(-6);
+        toEl.value = today;
+      } else if (preset === '30d') {
+        fromEl.value = getOffsetDateStr(-29);
+        toEl.value = today;
+      } else {
+        fromEl.value = allDates[0] || today;
+        toEl.value = today;
+      }
+      renderAnalyticsReport();
+    }
+
+    function renderAnalyticsReport() {
+      const fromEl = document.getElementById('anaFromDate');
+      const toEl = document.getElementById('anaToDate');
+      const wrap = document.getElementById('analyticsTableWrap');
+      if (!fromEl || !toEl || !wrap) return;
+
+      const fromDate = fromEl.value;
+      const toDate = toEl.value;
+      const map = getAnalyticsMap();
+
+      const matchingDates = Object.keys(map)
+        .filter(d => (!fromDate || d >= fromDate) && (!toDate || d <= toDate))
+        .sort((a, b) => b.localeCompare(a));
+
+      let sumVisits = 0;
+      let sumInstalls = 0;
+
+      const rows = matchingDates.map(dt => {
+        const v = Number(map[dt].visits) || 0;
+        const ins = Number(map[dt].installs) || 0;
+        sumVisits += v;
+        sumInstalls += ins;
+        return `<tr><td>${escHtml(dt)}</td><td><strong>${v}</strong></td><td><strong>${ins}</strong></td></tr>`;
+      }).join('');
+
+      document.getElementById('statPeriodVisits').innerText = sumVisits;
+      document.getElementById('statPeriodInstalls').innerText = sumInstalls;
+
+      if (!matchingDates.length) {
+        wrap.innerHTML = '<p style="font-size:12px;color:#6b7280;text-align:center;padding:10px;">चुनी गई तारीखों के बीच कोई रिकॉर्ड नहीं है।</p>';
+      } else {
+        wrap.innerHTML = `
+          <table class="analytics-table">
+            <thead>
+              <tr>
+                <th>तारीख (Date)</th>
+                <th>कुल विज़िट</th>
+                <th>ऐप इंस्टॉल / डाउनलोड</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+    }
+
+    function renderPromoTemplates() {
+      const waEl = document.getElementById('promoWaText');
+      const fbEl = document.getElementById('promoFbText');
+      const posterEl = document.getElementById('promoPosterText');
+      if (!waEl || !fbEl || !posterEl) return;
+
+      const cCode = storeData.couponCode || 'PRAGYA10';
+      const cPct = storeData.couponPct || 10;
+      let delLine = `₹${storeData.delMinOrder || 300}+ के ऑर्डर पर फ्री (वरना ₹${storeData.delCharge || 30})`;
+      if (storeData.delMode === 'free_all') delLine = 'सभी ऑर्डर पर बिल्कुल फ्री (₹0)';
+      else if (storeData.delMode === 'fixed_all') delLine = `₹${storeData.delCharge || 30} प्रति ऑर्डर`;
+
+      if (!waEl.dataset.edited) {
+        waEl.value =
+`🌱 *प्रज्ञा भूमि प्राकृतिक फार्म* (मेरु BSF, हजारीबाग)
+अब ताज़ी देशी सब्जी, साग, फल, अनाज, दाल, सलाद, मसाला व अचार सीधे खेत से घर बैठे मंगाएं!
+
+🎁 *ऑफर:* कूपन कोड *${cCode}* से ${cPct}% छूट
+🚚 *होम डिलीवरी:* ${delLine}
+📲 *ऑनलाइन ऑर्डर व ऐप लिंक:* ${STORE_URL}
+📞 *WhatsApp / कॉल:* 8210481088`;
+      }
+
+      if (!fbEl.dataset.edited) {
+        fbEl.value =
+`खेत की शुद्ध व प्राकृतिक उपज अब आपके फोन पर! 🌿
+प्रज्ञा भूमि प्राकृतिक फार्म (मेरु BSF, हजारीबाग) से ताज़ी सब्जी, साग, फल, अनाज, दाल, मसाला और अचार आसानी से ऑर्डर करें।
+
+✅ बिना केमिकल / प्राकृतिक खेती
+🎁 कूपन ${cCode} पर ${cPct}% छूट
+🚚 होम डिलीवरी: ${delLine}
+📲 यहाँ देखें और ऐप इंस्टॉल करें: ${STORE_URL}
+📞 संपर्क: 8210481088
+
+#PragyaBhoomi #NaturalFarming #Hazaribagh #Meru #OrganicProduce`;
+      }
+
+      if (!posterEl.dataset.edited) {
+        posterEl.value =
+`【 पोस्टर / बैनर की रूपरेखा 】
+• ऊपरी हेडिंग: प्रज्ञा भूमि प्राकृतिक फार्म — मेरु (BSF), हजारीबाग
+• मुख्य नारा: खेत की ताज़ी व प्राकृतिक उपज — अब सीधे आपके द्वार!
+• उत्पाद सूची: ताज़ी सब्जी • साग • फल • अनाज • दाल • सलाद • मसाला • घर का अचार
+• मुख्य आकर्षण: कूपन कोड ${cCode} पर ${cPct}% छूट • होम डिलीवरी: ${delLine}
+• निचली पट्टी: 📲 ऑनलाइन ऑर्डर व ऐप: ${STORE_URL} | 📞 संपर्क: 8210481088`;
+      }
+    }
+
+    function copyPromoText(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(el.value).then(() => alert('✅ प्रचार सामग्री कॉपी हो गई!'));
+      } else {
+        el.select();
+        document.execCommand('copy');
+        alert('✅ प्रचार सामग्री कॉपी हो गई!');
+      }
+    }
+
+    function sharePromoWhatsApp(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(el.value)}`, '_blank');
+    }
+
+    function sharePromoNative(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (navigator.share) {
+        navigator.share({ title: 'प्रज्ञा भूमि प्राकृतिक फार्म', text: el.value, url: STORE_URL }).catch(() => {});
+      } else {
+        copyPromoText(elId);
+      }
+    }
+
+    function saveAllAdmin(showMsg = true) {
+      storeData.delMode = document.getElementById('admDelMode').value;
+      storeData.delCharge = parseInt(document.getElementById('admDelCharge').value) || 0;
+      storeData.delMinOrder = parseInt(document.getElementById('admDelMinOrder').value) || 0;
+      storeData.offerText = document.getElementById('admOfferText').value;
+      storeData.couponCode = document.getElementById('admCouponCode').value.trim().toUpperCase();
+      storeData.couponPct = parseInt(document.getElementById('admCouponPct').value) || 0;
+      if (document.getElementById('admPayOptionMode')) storeData.payOptionMode = document.getElementById('admPayOptionMode').value;
+      if (document.getElementById('admUpiId')) storeData.upiId = document.getElementById('admUpiId').value.trim() || 'Info.pavhzb-2@oksbi';
+
+      storeData.products.forEach((p, i) => {
+        if (document.getElementById(`adm_name_${i}`)) {
+          p.name = document.getElementById(`adm_name_${i}`).value.trim() || p.name;
+          p.unit = document.getElementById(`adm_unit_${i}`).value.trim() || p.unit;
+          p.emoji = document.getElementById(`adm_emoji_${i}`).value.trim() || p.emoji;
+          p.typeLabel = document.getElementById(`adm_type_${i}`).value;
+          p.buyPrice = parseInt(document.getElementById(`adm_b_${i}`).value) || 0;
+          p.price = parseInt(document.getElementById(`adm_p_${i}`).value) || p.price;
+          p.mrp = parseInt(document.getElementById(`adm_m_${i}`).value) || p.price;
+          p.stockQty = parseInt(document.getElementById(`adm_q_${i}`).value) || 0;
+          p.stock = document.getElementById(`adm_s_${i}`).checked;
+        }
+      });
+
+      persist();
+      renderCategoryTabs();
+      updateStoreBanners();
+      renderProducts();
+      renderPaymentModeOptions();
+      updateBill();
+      refreshAdminViews();
+      if (showMsg) alert('✅ सभी कस्टमाइजेशन, नाम, फोटो और रेट सेव हो गए!');
+    }
+
+    function exportHtmlFile() {
+      saveAllAdmin(false);
+      const admEl = document.getElementById('adminBox');
+      const prevDisplay = admEl ? admEl.style.display : 'none';
+      if (admEl) admEl.style.display = 'none';
+      let docHtml = document.documentElement.outerHTML;
+      if (admEl) admEl.style.display = prevDisplay;
+      const dataStr = JSON.stringify(storeData);
+      docHtml = docHtml.replace(
+        /const DEFAULT_ADMIN_PIN = ".*?";/,
+        `const DEFAULT_ADMIN_PIN = "${getActiveAdminPin().replace(/"/g, '\\"')}";`
+      );
+      docHtml = docHtml.replace(
+        /let storeData = \{[\s\S]*?\};/,
+        `let storeData = ${dataStr};`
+      );
+      const blob = new Blob(['<!DOCTYPE html>\n' + docHtml], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      a.click();
+    }
+
+    const _admInit = document.getElementById('adminBox');
+    if (_admInit) _admInit.style.display = 'none';
+    trackAppMetric('visits');
+    renderCategoryTabs();
+    updateStoreBanners();
+    renderProducts();
+    renderPaymentModeOptions();
+  </script>
 </body></html>
