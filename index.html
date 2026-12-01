@@ -217,6 +217,20 @@
     .deliver-btn { background: #16a34a; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .cat-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .cat-chip { background: #fff; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 16px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Multi-category checkbox pills */
+    .multi-cat-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .multi-cat-pill { display: inline-flex; align-items: center; gap: 5px; background: #f8fafc; border: 1.5px solid #cbd5e1; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; color: #1e293b; cursor: pointer; user-select: none; }
+    .multi-cat-pill input { width: 14px; height: 14px; accent-color: var(--primary); margin: 0; cursor: pointer; }
+    .multi-cat-pill:has(input:checked) { background: #dcfce7; border-color: var(--primary); color: var(--primary); font-weight: 700; }
+
+    /* Analytics Date Presets & Table */
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .preset-btn { background: #fff; border: 1.5px solid #cbd5e1; color: #374151; padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .preset-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .analytics-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; border-radius: 8px; overflow: hidden; margin-top: 10px; }
+    .analytics-table th, .analytics-table td { border: 1px solid #e5e7eb; padding: 7px 9px; text-align: left; }
+    .analytics-table th { background: #dcfce7; color: #14532d; font-weight: 800; }
   </style>
 </head>
 <body>
@@ -233,12 +247,12 @@
       <div class="store-logo">🌱</div>
       <div class="store-title">
         <h1>प्रज्ञा भूमि प्राकृतिक फार्म</h1>
-        <p>ताज़ी देशी सब्जियां, साग, मसाला, अचार व अनाज</p>
+        <p>ताज़ी देशी सब्जियां, साग, फल, अनाज, दाल, मसाला व अचार</p>
       </div>
     </div>
     <div class="search-wrap">
       <span class="search-icon">🔍</span>
-      <input type="text" class="search-input" id="searchInput" placeholder="साग, सब्जी, सलाद, मसाला, अचार या चावल खोजें..." oninput="renderProducts()" />
+      <input type="text" class="search-input" id="searchInput" placeholder="साग, सब्जी, फल, अनाज, दाल, सलाद, मसाला या अचार खोजें..." oninput="renderProducts()" />
     </div>
   </header>
 
@@ -280,9 +294,11 @@
         <div class="dcp-tags">
           <span>🌿 ताज़ा साग</span>
           <span>🥬 देशी सब्जी</span>
-          <span>🌶️ शुद्ध मसाला</span>
+          <span>🍎 फल</span>
+          <span>🌾 अनाज</span>
+          <span>🫘 दाल</span>
+          <span>🌶️ मसाला</span>
           <span>🫙 अचार</span>
-          <span>🌾 चावल</span>
         </div>
         <div class="dcp-link-box">🔗 https://infopavhzb-ai.github.io/Pragya/</div>
       </div>
@@ -306,7 +322,7 @@
 
   <div class="section-head">
     <h2 id="catHeading">सभी उपलब्ध उत्पाद</h2>
-    <span class="item-count" id="itemCountText">10 आइटम</span>
+    <span class="item-count" id="itemCountText">11 आइटम</span>
   </div>
 
   <div class="product-list" id="productList"></div>
@@ -375,12 +391,13 @@
       <button class="adm-tab" onclick="switchAdmTab('add', this)">➕ नया उत्पाद एवं फोटो</button>
       <button class="adm-tab" onclick="switchAdmTab('orders', this)">📦 ऑर्डर एवं डिलीवरी</button>
       <button class="adm-tab" onclick="switchAdmTab('ledger', this)">📒 लेनदेन बहीखाता</button>
+      <button class="adm-tab" onclick="switchAdmTab('analytics', this)">📊 विज़िट व इंस्टॉल रिपोर्ट</button>
       <button class="adm-tab" onclick="switchAdmTab('settings', this)">🚚 कैटेगरी, डिलीवरी व ऑफर</button>
     </div>
 
     <div class="adm-pane active" id="pane_stock">
       <div class="admin-subcard">
-        <h4>✏️ हर उत्पाद का नाम, फोटो/आइकन, कैटेगरी, प्रकार, रेट व स्टॉक बदलें</h4>
+        <h4>✏️ हर उत्पाद का नाम, फोटो/आइकन, प्रकार/कैटेगरी (एक या अधिक), रेट व स्टॉक बदलें</h4>
         <div id="admProductList"></div>
         <button class="btn-sm-primary" onclick="saveAllAdmin()">💾 सभी बदलाव सेव करें</button>
         <button class="btn-sm-outline" onclick="exportHtmlFile()">⬇️ ग्राहकों के लिए अपडेटेड index.html डाउनलोड करें</button>
@@ -389,26 +406,24 @@
 
     <div class="adm-pane" id="pane_add">
       <div class="admin-subcard">
-        <h4>➕ नया उत्पाद जोड़ें (फोटो, आइकन, कैटेगरी व प्रकार सहित)</h4>
+        <h4>➕ नया उत्पाद जोड़ें (फोटो, आइकन, एक से अधिक प्रकार/कैटेगरी सहित)</h4>
         <div class="field">
           <label>उत्पाद का नाम *</label>
-          <input type="text" id="newName" placeholder="जैसे: ताज़ा पालक साग / देशी घी" />
+          <input type="text" id="newName" placeholder="जैसे: हरी मूली / ताज़ा पालक साग" />
         </div>
-        <div class="admin-grid-2">
-          <div class="field">
-            <label>कैटेगरी (Category) *</label>
-            <select id="newCat"></select>
-          </div>
-          <div class="field">
-            <label>प्रकार (Type) *</label>
-            <select id="newType">
-              <option value="🌿 100% ऑर्गेनिक">🌿 100% ऑर्गेनिक</option>
-              <option value="🌱 प्राकृतिक खेती">🌱 प्राकृतिक खेती</option>
-              <option value="🌾 देशी उपज">🌾 देशी उपज</option>
-              <option value="🏡 घर का बना (Homemade)">🏡 घर का बना (Homemade)</option>
-              <option value="📦 नॉन-ऑर्गेनिक">📦 नॉन-ऑर्गेनिक</option>
-            </select>
-          </div>
+        <div class="field">
+          <label>उत्पाद का प्रकार / कैटेगरी चुनें (एक या एक से अधिक चुन सकते हैं) *</label>
+          <div class="multi-cat-grid" id="newCatMultiWrap"></div>
+        </div>
+        <div class="field">
+          <label>खेती / गुणवत्ता टैग *</label>
+          <select id="newType">
+            <option value="🌿 100% ऑर्गेनिक">🌿 100% ऑर्गेनिक</option>
+            <option value="🌱 प्राकृतिक खेती">🌱 प्राकृतिक खेती</option>
+            <option value="🌾 देशी उपज">🌾 देशी उपज</option>
+            <option value="🏡 घर का बना (Homemade)">🏡 घर का बना (Homemade)</option>
+            <option value="📦 नॉन-ऑर्गेनिक">📦 नॉन-ऑर्गेनिक</option>
+          </select>
         </div>
         <div class="admin-grid-2">
           <div class="field">
@@ -492,11 +507,48 @@
       </div>
     </div>
 
+    <!-- Date-wise App Visits & Downloads/Installs Report -->
+    <div class="adm-pane" id="pane_analytics">
+      <div class="admin-subcard">
+        <h4>📊 तारीख-वार ऐप विज़िट एवं डाउनलोड/इंस्टॉल रिपोर्ट</h4>
+        <div class="preset-row">
+          <button type="button" class="preset-btn active" id="preset_today" onclick="applyAnalyticsPreset('today')">आज (1 दिन)</button>
+          <button type="button" class="preset-btn" id="preset_7d" onclick="applyAnalyticsPreset('7d')">पिछले 7 दिन</button>
+          <button type="button" class="preset-btn" id="preset_30d" onclick="applyAnalyticsPreset('30d')">पिछले 30 दिन</button>
+          <button type="button" class="preset-btn" id="preset_all" onclick="applyAnalyticsPreset('all')">सभी तारीख</button>
+        </div>
+
+        <div class="admin-grid-2" style="margin-bottom:10px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>कब से (From Date)</label>
+            <input type="date" id="anaFromDate" onchange="renderAnalyticsReport()" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>कब तक (To Date)</label>
+            <input type="date" id="anaToDate" onchange="renderAnalyticsReport()" />
+          </div>
+        </div>
+
+        <div class="admin-grid-2" style="margin-bottom:10px;">
+          <div class="stat-box">
+            <small>कुल विज़िट (Visits)</small>
+            <strong id="statPeriodVisits">0</strong>
+          </div>
+          <div class="stat-box">
+            <small>ऐप डाउनलोड / इंस्टॉल</small>
+            <strong id="statPeriodInstalls">0</strong>
+          </div>
+        </div>
+
+        <div id="analyticsTableWrap"></div>
+      </div>
+    </div>
+
     <div class="adm-pane" id="pane_settings">
       <div class="admin-subcard">
-        <h4>🗂️ नई कैटेगरी जोड़ें या मैनेज करें</h4>
+        <h4>🗂️ नई कैटेगरी / प्रकार जोड़ें या मैनेज करें</h4>
         <div style="display:flex;gap:6px;">
-          <input type="text" id="newCatNameInput" class="adm-input" placeholder="जैसे: 🥛 दूध व घी / 🍎 फल" />
+          <input type="text" id="newCatNameInput" class="adm-input" placeholder="जैसे: 🥛 दूध व घी / 🍯 शहद" />
           <button type="button" onclick="addCustomCategory()" style="background:var(--primary);color:#fff;border:none;padding:0 14px;border-radius:8px;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer;">+ जोड़ें</button>
         </div>
         <div class="cat-chip-list" id="admCatChips"></div>
@@ -552,6 +604,43 @@
 
   <script>
     const STORE_URL = "https://infopavhzb-ai.github.io/Pragya/";
+    const ANALYTICS_STORAGE_KEY = "pb_daily_analytics_v1";
+
+    /* Date-wise App Visit & Install Analytics */
+    function getTodayDateStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getOffsetDateStr(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getAnalyticsMap() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ANALYTICS_STORAGE_KEY));
+        if (raw && typeof raw === 'object') return raw;
+      } catch (e) {}
+      return {};
+    }
+
+    function trackAppMetric(metric) {
+      try {
+        const today = getTodayDateStr();
+        const map = getAnalyticsMap();
+        if (!map[today]) map[today] = { visits: 0, installs: 0 };
+        map[today][metric] = (Number(map[today][metric]) || 0) + 1;
+        localStorage.setItem(ANALYTICS_STORAGE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
 
     /* Direct 1-Click PWA Install Logic */
     let deferredInstallPrompt = null;
@@ -562,6 +651,7 @@
     });
 
     window.addEventListener('appinstalled', () => {
+      trackAppMetric('installs');
       deferredInstallPrompt = null;
       const b = document.getElementById('installBannerBox');
       if (b) b.style.display = 'none';
@@ -587,9 +677,11 @@
         deferredInstallPrompt.prompt();
         const { outcome } = await deferredInstallPrompt.userChoice;
         if (outcome === 'accepted') {
+          trackAppMetric('installs');
           deferredInstallPrompt = null;
         }
       } else {
+        trackAppMetric('installs');
         document.getElementById('installGuideModal').style.display = 'flex';
       }
     }
@@ -637,7 +729,7 @@
 
       ctx.fillStyle = '#bbf7d0';
       ctx.font = '24px sans-serif';
-      ctx.fillText('ताज़ी देशी सब्जियां • साग • सलाद • मसाला • अचार • चावल', 450, 290);
+      ctx.fillText('ताज़ी देशी सब्जियां • साग • फल • अनाज • दाल • मसाला • अचार', 450, 290);
 
       ctx.fillStyle = '#fde047';
       ctx.font = 'bold 23px sans-serif';
@@ -667,7 +759,7 @@
     }
 
     async function shareCardOnWhatsApp() {
-      const shareText = `🌱 *प्रज्ञा भूमि प्राकृतिक फार्म* (मेरु, हजारीबाग)\nताज़ी रसायन-मुक्त देशी सब्जियां, साग, मसाले व चावल अब घर बैठे मंगाएं!\n\n🛒 *ऑनलाइन स्टोर लिंक:*\n👉 ${STORE_URL}\n\n📲 *ऐप इंस्टॉल करने के लिए:* लिंक खोलकर ऊपर *"📲 ऐप इंस्टॉल करें"* बटन दबाएं!\n📞 संपर्क: +91 8210481088`;
+      const shareText = `🌱 *प्रज्ञा भूमि प्राकृतिक फार्म* (मेरु, हजारीबाग)\nताज़ी रसायन-मुक्त देशी सब्जियां, साग, फल, अनाज, दाल, मसाले व अचार अब घर बैठे मंगाएं!\n\n🛒 *ऑनलाइन स्टोर लिंक:*\n👉 ${STORE_URL}\n\n📲 *ऐप इंस्टॉल करने के लिए:* लिंक खोलकर ऊपर *"📲 ऐप इंस्टॉल करें"* बटन दबाएं!\n📞 संपर्क: +91 8210481088`;
       const c = generateCardCanvas();
       c.toBlob(async function(blob) {
         if (blob && navigator.share && navigator.canShare) {
@@ -698,10 +790,12 @@
     const DEFAULT_CATEGORIES = [
       { id: "saag", label: "🌿 साग" },
       { id: "sabji", label: "🥬 सब्जी" },
+      { id: "fruit", label: "🍎 फल" },
       { id: "salad", label: "🥗 सलाद" },
+      { id: "grain", label: "🌾 अनाज" },
+      { id: "dal", label: "🫘 दाल" },
       { id: "masala", label: "🌶️ मसाला" },
       { id: "achar", label: "🫙 अचार" },
-      { id: "grain", label: "🌾 चावल व अनाज" },
       { id: "other", label: "🍯 अन्य उत्पाद" }
     ];
 
@@ -714,20 +808,21 @@
     ];
 
     const INITIAL_PRODUCTS = [
-      { id: 101, name: "देसी लाल आलू", unit: "1 किलो", buyPrice: 24, price: 35, mrp: 45, stockQty: 50, cat: "sabji", typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🥔", image: "", stock: true },
-      { id: 102, name: "ताज़ी देसी गाजर", unit: "1 किलो", buyPrice: 30, price: 45, mrp: 60, stockQty: 30, cat: "salad", typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🥕", image: "", stock: true },
-      { id: 103, name: "हरी पत्तेदार मूली", unit: "1 किलो", buyPrice: 15, price: 25, mrp: 35, stockQty: 40, cat: "salad", typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🥗", image: "", stock: true },
-      { id: 104, name: "ताज़ा देसी पालक साग", unit: "500 ग्राम", buyPrice: 12, price: 20, mrp: 30, stockQty: 25, cat: "saag", typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🌿", image: "", stock: true },
-      { id: 105, name: "बांस करेल (ताज़ा)", unit: "500 ग्राम", buyPrice: 40, price: 60, mrp: 80, stockQty: 20, cat: "sabji", typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🎋", image: "", stock: true },
-      { id: 106, name: "देसी जैविक लहसुन", unit: "250 ग्राम", buyPrice: 50, price: 70, mrp: 90, stockQty: 35, cat: "masala", typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🧄", image: "", stock: true },
-      { id: 107, name: "शुद्ध देसी हल्दी पाउडर", unit: "250 ग्राम", buyPrice: 60, price: 85, mrp: 110, stockQty: 20, cat: "masala", typeLabel: "🏡 घर का बना (Homemade)", emoji: "🌶️", image: "", stock: true },
-      { id: 108, name: "घर का देसी आम का अचार", unit: "500 ग्राम", buyPrice: 95, price: 140, mrp: 180, stockQty: 15, cat: "achar", typeLabel: "🏡 घर का बना (Homemade)", emoji: "🫙", image: "", stock: true },
-      { id: 109, name: "प्राकृतिक अरवा चावल", unit: "5 किलो", buyPrice: 260, price: 320, mrp: 375, stockQty: 25, cat: "grain", typeLabel: "🌱 प्राकृतिक खेती", emoji: "🍚", image: "", stock: true },
-      { id: 110, name: "पुराना सुगंधित चावल", unit: "5 किलो", buyPrice: 310, price: 380, mrp: 440, stockQty: 20, cat: "grain", typeLabel: "🌱 प्राकृतिक खेती", emoji: "🌾", image: "", stock: true }
+      { id: 101, name: "देसी लाल आलू", unit: "1 किलो", buyPrice: 24, price: 35, mrp: 45, stockQty: 50, cats: ["sabji"], typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🥔", image: "", stock: true },
+      { id: 102, name: "ताज़ी देसी गाजर", unit: "1 किलो", buyPrice: 30, price: 45, mrp: 60, stockQty: 30, cats: ["salad", "sabji", "fruit"], typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🥕", image: "", stock: true },
+      { id: 103, name: "हरी पत्तेदार मूली", unit: "1 किलो", buyPrice: 15, price: 25, mrp: 35, stockQty: 40, cats: ["sabji", "salad", "saag"], typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🥗", image: "", stock: true },
+      { id: 104, name: "ताज़ा देसी पालक साग", unit: "500 ग्राम", buyPrice: 12, price: 20, mrp: 30, stockQty: 25, cats: ["saag", "sabji"], typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🌿", image: "", stock: true },
+      { id: 105, name: "बांस करेल (ताज़ा)", unit: "500 ग्राम", buyPrice: 40, price: 60, mrp: 80, stockQty: 20, cats: ["sabji"], typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🎋", image: "", stock: true },
+      { id: 106, name: "देसी जैविक लहसुन", unit: "250 ग्राम", buyPrice: 50, price: 70, mrp: 90, stockQty: 35, cats: ["masala", "sabji"], typeLabel: "🌿 100% ऑर्गेनिक", emoji: "🧄", image: "", stock: true },
+      { id: 107, name: "शुद्ध देसी हल्दी पाउडर", unit: "250 ग्राम", buyPrice: 60, price: 85, mrp: 110, stockQty: 20, cats: ["masala"], typeLabel: "🏡 घर का बना (Homemade)", emoji: "🌶️", image: "", stock: true },
+      { id: 108, name: "घर का देसी आम का अचार", unit: "500 ग्राम", buyPrice: 95, price: 140, mrp: 180, stockQty: 15, cats: ["achar"], typeLabel: "🏡 घर का बना (Homemade)", emoji: "🫙", image: "", stock: true },
+      { id: 109, name: "प्राकृतिक अरवा चावल", unit: "5 किलो", buyPrice: 260, price: 320, mrp: 375, stockQty: 25, cats: ["grain"], typeLabel: "🌱 प्राकृतिक खेती", emoji: "🍚", image: "", stock: true },
+      { id: 110, name: "पुराना सुगंधित चावल", unit: "5 किलो", buyPrice: 310, price: 380, mrp: 440, stockQty: 20, cats: ["grain"], typeLabel: "🌱 प्राकृतिक खेती", emoji: "🌾", image: "", stock: true },
+      { id: 111, name: "देसी अरहर दाल", unit: "1 किलो", buyPrice: 105, price: 135, mrp: 160, stockQty: 30, cats: ["dal"], typeLabel: "🌱 प्राकृतिक खेती", emoji: "🫘", image: "", stock: true }
     ];
 
     let storeData = null;
-    try { storeData = JSON.parse(localStorage.getItem('pb_dukaan_v12')); } catch (e) {}
+    try { storeData = JSON.parse(localStorage.getItem('pb_dukaan_v13')); } catch (e) {}
     if (!storeData || !Array.isArray(storeData.products)) {
       storeData = {
         offerText: "🎁 आज का ऑफर: ताज़ी देशी उपज सीधे खेत से | कूपन कोड: PRAGYA10 (10% छूट)",
@@ -742,7 +837,23 @@
         ledger: []
       };
     }
-    if (!Array.isArray(storeData.categories) || !storeData.categories.length) storeData.categories = DEFAULT_CATEGORIES;
+    if (!Array.isArray(storeData.categories) || !storeData.categories.length) {
+      storeData.categories = DEFAULT_CATEGORIES;
+    } else {
+      // Ensure grain label is updated and fruit/dal exist
+      storeData.categories = storeData.categories.map(c => c.id === 'grain' ? { id: 'grain', label: '🌾 अनाज' } : c);
+      if (!storeData.categories.some(c => c.id === 'dal')) {
+        storeData.categories.splice(5, 0, { id: 'dal', label: '🫘 दाल' });
+      }
+      if (!storeData.categories.some(c => c.id === 'fruit')) {
+        storeData.categories.splice(2, 0, { id: 'fruit', label: '🍎 फल' });
+      }
+    }
+    storeData.products.forEach(p => {
+      if (!Array.isArray(p.cats) || !p.cats.length) {
+        p.cats = p.cat ? [p.cat] : ['sabji'];
+      }
+    });
     if (!storeData.orders) storeData.orders = [];
     if (!storeData.ledger) storeData.ledger = [];
 
@@ -761,7 +872,7 @@
 
     function persist() {
       try {
-        localStorage.setItem('pb_dukaan_v12', JSON.stringify(storeData));
+        localStorage.setItem('pb_dukaan_v13', JSON.stringify(storeData));
       } catch (e) {
         alert('⚠️ फोटो का साइज ज्यादा होने से स्टोरेज भर गया है। कृपया छोटी फोटो चुनें।');
       }
@@ -836,9 +947,13 @@
       const visible = storeData.products.filter(p => {
         if (p.stock === false) return false;
         const tLabel = p.typeLabel || "🌿 100% ऑर्गेनिक";
+        const pCats = Array.isArray(p.cats) && p.cats.length ? p.cats : (p.cat ? [p.cat] : []);
         if (activeCat === 'organic_only' && !tLabel.includes('ऑर्गेनिक')) return false;
-        if (activeCat !== 'all' && activeCat !== 'organic_only' && p.cat !== activeCat) return false;
-        if (q && !p.name.toLowerCase().includes(q)) return false;
+        if (activeCat !== 'all' && activeCat !== 'organic_only' && !pCats.includes(activeCat)) return false;
+        if (q) {
+          const catNames = pCats.map(cid => getCatLabel(cid).toLowerCase()).join(' ');
+          if (!p.name.toLowerCase().includes(q) && !catNames.includes(q)) return false;
+        }
         return true;
       });
 
@@ -850,6 +965,8 @@
         const tLabel = p.typeLabel || "🌿 100% ऑर्गेनिक";
         const isNonOrg = tLabel.includes('नॉन-ऑर्गेनिक');
         const inStock = (p.stockQty === undefined || p.stockQty > 0);
+        const pCats = Array.isArray(p.cats) && p.cats.length ? p.cats : (p.cat ? [p.cat] : []);
+        const catBadgesHtml = pCats.map(cid => `<span class="p-cat-badge">${escHtml(getCatLabel(cid))}</span>`).join('');
         const thumbHtml = p.image
           ? `<img src="${p.image}" alt="${escHtml(p.name)}" />`
           : `<span>${escHtml(p.emoji || '🌱')}</span>`;
@@ -864,7 +981,7 @@
           <div class="p-details">
             <div class="badges-row">
               <span class="${isNonOrg ? 'p-tag-nonorg' : 'p-tag'}">${escHtml(tLabel)}</span>
-              <span class="p-cat-badge">${escHtml(getCatLabel(p.cat))}</span>
+              ${catBadgesHtml}
               ${p.stockQty !== undefined ? `<span class="p-stock-badge">स्टॉक: ${p.stockQty}</span>` : ''}
             </div>
             <div class="p-name">${escHtml(p.name)}</div>
@@ -1013,6 +1130,7 @@
       document.getElementById('admOfferText').value = storeData.offerText;
       document.getElementById('admCouponCode').value = storeData.couponCode;
       document.getElementById('admCouponPct').value = storeData.couponPct;
+      applyAnalyticsPreset('today');
       refreshAdminViews();
       box.scrollIntoView({ behavior: 'smooth' });
     }
@@ -1030,20 +1148,45 @@
       renderAdminProducts();
       renderOrdersList();
       renderLedgerView();
+      renderAnalyticsReport();
       renderAdminCategories();
     }
 
     function populateCategorySelects() {
-      const newCatSel = document.getElementById('newCat');
-      if (newCatSel) {
-        const prev = newCatSel.value;
-        newCatSel.innerHTML = storeData.categories.map(c => `<option value="${c.id}">${escHtml(c.label)}</option>`).join('');
-        if (prev) newCatSel.value = prev;
+      const newMultiWrap = document.getElementById('newCatMultiWrap');
+      if (newMultiWrap) {
+        const prevChecked = Array.from(document.querySelectorAll('input[name="newCatChk"]:checked')).map(el => el.value);
+        newMultiWrap.innerHTML = storeData.categories.map(c => `
+          <label class="multi-cat-pill">
+            <input type="checkbox" name="newCatChk" value="${c.id}" ${prevChecked.includes(c.id) ? 'checked' : ''} />
+            <span>${escHtml(c.label)}</span>
+          </label>
+        `).join('');
       }
       const purSel = document.getElementById('purProdSel');
       if (purSel) {
         purSel.innerHTML = storeData.products.map(p => `<option value="${p.id}">${escHtml(p.name)} (${escHtml(p.unit)})</option>`).join('');
       }
+    }
+
+    function toggleProdCat(idx, catId, isChecked) {
+      const p = storeData.products[idx];
+      if (!p) return;
+      let arr = Array.isArray(p.cats) ? [...p.cats] : (p.cat ? [p.cat] : []);
+      if (isChecked) {
+        if (!arr.includes(catId)) arr.push(catId);
+      } else {
+        if (arr.length <= 1) {
+          alert('कम से कम एक प्रकार/कैटेगरी चुनना ज़रूरी है!');
+          renderAdminProducts();
+          return;
+        }
+        arr = arr.filter(id => id !== catId);
+      }
+      p.cats = arr;
+      p.cat = arr[0];
+      persist();
+      renderProducts();
     }
 
     function renderAdminCategories() {
@@ -1136,9 +1279,14 @@
     function renderAdminProducts() {
       const wrap = document.getElementById('admProductList');
       wrap.innerHTML = storeData.products.map((p, i) => {
-        const catOptions = storeData.categories.map(c =>
-          `<option value="${c.id}" ${p.cat === c.id ? 'selected' : ''}>${escHtml(c.label)}</option>`
-        ).join('');
+        const pCats = Array.isArray(p.cats) && p.cats.length ? p.cats : (p.cat ? [p.cat] : []);
+        const catChecksHtml = storeData.categories.map(c => `
+          <label class="multi-cat-pill">
+            <input type="checkbox" ${pCats.includes(c.id) ? 'checked' : ''}
+              onchange="toggleProdCat(${i}, '${c.id}', this.checked)" />
+            <span>${escHtml(c.label)}</span>
+          </label>
+        `).join('');
 
         const curType = p.typeLabel || "🌿 100% ऑर्गेनिक";
         const typeOptions = PRODUCT_TYPES.map(t =>
@@ -1191,15 +1339,14 @@
             </div>
           </div>
 
-          <div class="admin-grid-2" style="margin-bottom:8px;">
-            <div>
-              <span class="adm-lbl">कैटेगरी (Category)</span>
-              <select id="adm_cat_${i}" class="adm-input" onchange="liveUpdateField(${i}, 'cat', this.value)">${catOptions}</select>
-            </div>
-            <div>
-              <span class="adm-lbl">प्रकार (Type)</span>
-              <select id="adm_type_${i}" class="adm-input" onchange="liveUpdateField(${i}, 'typeLabel', this.value)">${typeOptions}</select>
-            </div>
+          <div style="margin-bottom:8px;">
+            <span class="adm-lbl">उत्पाद के प्रकार / कैटेगरी (एक या एक से अधिक चुनें):</span>
+            <div class="multi-cat-grid">${catChecksHtml}</div>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <span class="adm-lbl">खेती / गुणवत्ता टैग</span>
+            <select id="adm_type_${i}" class="adm-input" onchange="liveUpdateField(${i}, 'typeLabel', this.value)">${typeOptions}</select>
           </div>
 
           <div class="admin-grid-3" style="margin-bottom:8px;">
@@ -1248,10 +1395,11 @@
       const buyPrice = parseInt(document.getElementById('newBuyPrice').value) || 0;
       const stockQty = parseInt(document.getElementById('newStockQty').value) || 0;
       const emoji = document.getElementById('newEmoji').value.trim() || '🌱';
-      const cat = document.getElementById('newCat').value;
+      const selectedCats = Array.from(document.querySelectorAll('input[name="newCatChk"]:checked')).map(el => el.value);
       const typeLabel = document.getElementById('newType').value;
 
       if (!name || !unit || !price) { alert('कृपया उत्पाद का नाम, मात्रा और बिक्री मूल्य भरें!'); return; }
+      if (!selectedCats.length) { alert('कृपया कम से कम एक प्रकार/कैटेगरी चुनें!'); return; }
 
       const newProd = {
         id: Date.now(),
@@ -1261,7 +1409,8 @@
         price,
         mrp: parseInt(document.getElementById('newMrp').value) || price,
         stockQty,
-        cat,
+        cat: selectedCats[0],
+        cats: selectedCats,
         typeLabel,
         emoji,
         image: pendingNewPhotoData || "",
@@ -1283,6 +1432,7 @@
       document.getElementById('newPrice').value = '';
       document.getElementById('newBuyPrice').value = '';
       document.getElementById('newMrp').value = '';
+      document.querySelectorAll('input[name="newCatChk"]').forEach(el => { el.checked = false; });
       clearNewPhoto();
 
       persist();
@@ -1404,6 +1554,82 @@
       `).join('');
     }
 
+    /* Date-wise Analytics Report Functions */
+    function applyAnalyticsPreset(preset) {
+      const today = getTodayDateStr();
+      const fromEl = document.getElementById('anaFromDate');
+      const toEl = document.getElementById('anaToDate');
+      if (!fromEl || !toEl) return;
+
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.getElementById('preset_' + preset);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      const map = getAnalyticsMap();
+      const allDates = Object.keys(map).sort();
+
+      if (preset === 'today') {
+        fromEl.value = today;
+        toEl.value = today;
+      } else if (preset === '7d') {
+        fromEl.value = getOffsetDateStr(-6);
+        toEl.value = today;
+      } else if (preset === '30d') {
+        fromEl.value = getOffsetDateStr(-29);
+        toEl.value = today;
+      } else {
+        fromEl.value = allDates[0] || today;
+        toEl.value = today;
+      }
+      renderAnalyticsReport();
+    }
+
+    function renderAnalyticsReport() {
+      const fromEl = document.getElementById('anaFromDate');
+      const toEl = document.getElementById('anaToDate');
+      const wrap = document.getElementById('analyticsTableWrap');
+      if (!fromEl || !toEl || !wrap) return;
+
+      const fromDate = fromEl.value;
+      const toDate = toEl.value;
+      const map = getAnalyticsMap();
+
+      const matchingDates = Object.keys(map)
+        .filter(d => (!fromDate || d >= fromDate) && (!toDate || d <= toDate))
+        .sort((a, b) => b.localeCompare(a));
+
+      let sumVisits = 0;
+      let sumInstalls = 0;
+
+      const rows = matchingDates.map(dt => {
+        const v = Number(map[dt].visits) || 0;
+        const ins = Number(map[dt].installs) || 0;
+        sumVisits += v;
+        sumInstalls += ins;
+        return `<tr><td>${escHtml(dt)}</td><td><strong>${v}</strong></td><td><strong>${ins}</strong></td></tr>`;
+      }).join('');
+
+      document.getElementById('statPeriodVisits').innerText = sumVisits;
+      document.getElementById('statPeriodInstalls').innerText = sumInstalls;
+
+      if (!matchingDates.length) {
+        wrap.innerHTML = '<p style="font-size:12px;color:#6b7280;text-align:center;padding:10px;">चुनी गई तारीखों के बीच कोई रिकॉर्ड नहीं है।</p>';
+      } else {
+        wrap.innerHTML = `
+          <table class="analytics-table">
+            <thead>
+              <tr>
+                <th>तारीख (Date)</th>
+                <th>कुल विज़िट</th>
+                <th>ऐप इंस्टॉल / डाउनलोड</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+    }
+
     function saveAllAdmin(showMsg = true) {
       storeData.delMode = document.getElementById('admDelMode').value;
       storeData.delCharge = parseInt(document.getElementById('admDelCharge').value) || 0;
@@ -1417,7 +1643,6 @@
           p.name = document.getElementById(`adm_name_${i}`).value.trim() || p.name;
           p.unit = document.getElementById(`adm_unit_${i}`).value.trim() || p.unit;
           p.emoji = document.getElementById(`adm_emoji_${i}`).value.trim() || p.emoji;
-          p.cat = document.getElementById(`adm_cat_${i}`).value;
           p.typeLabel = document.getElementById(`adm_type_${i}`).value;
           p.buyPrice = parseInt(document.getElementById(`adm_b_${i}`).value) || 0;
           p.price = parseInt(document.getElementById(`adm_p_${i}`).value) || p.price;
@@ -1451,6 +1676,7 @@
       a.click();
     }
 
+    trackAppMetric('visits');
     renderCategoryTabs();
     updateStoreBanners();
     renderProducts();
