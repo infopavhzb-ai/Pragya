@@ -553,7 +553,7 @@
   </footer>
 
   <!-- Full Shop Manager & Accounting Dashboard -->
-  <div id="adminBox" style="display: block;">
+  <div id="adminBox" style="display: none;">
     <h3 style="color:var(--primary);margin-bottom:10px;">⚙️ दुकान मैनेजर एवं बहीखाता</h3>
 
     <div class="adm-tabs">
@@ -3424,10 +3424,14 @@ _(लिंक खोलकर ऊपर "ऐप इंस्टॉल करे
 
     function exportHtmlFile() {
       saveAllAdmin(false);
+      const admEl = document.getElementById('adminBox');
+      const prevDisplay = admEl ? admEl.style.display : 'none';
+      if (admEl) admEl.style.display = 'none';
       let docHtml = document.documentElement.outerHTML;
+      if (admEl) admEl.style.display = prevDisplay;
       const dataStr = JSON.stringify(storeData);
       docHtml = docHtml.replace(
-        /let storeData = null;[\s\S]*?if \(!storeData\.ledger\) storeData\.ledger = \[\];/,
+        /let storeData = [\s\S]*?;/,
         `let storeData = ${dataStr};`
       );
       const blob = new Blob(['<!DOCTYPE html>\n' + docHtml], { type: 'text/html' });
@@ -3437,6 +3441,8 @@ _(लिंक खोलकर ऊपर "ऐप इंस्टॉल करे
       a.click();
     }
 
+    const _admInit = document.getElementById('adminBox');
+    if (_admInit) _admInit.style.display = 'none';
     trackAppMetric('visits');
     renderCategoryTabs();
     updateStoreBanners();
