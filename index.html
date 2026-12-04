@@ -3801,45 +3801,72 @@
       const posterEl = document.getElementById('promoPosterText');
       if (!waEl || !fbEl || !posterEl) return;
 
-      const cCode = storeData.couponCode || 'PRAGYA10';
-      const cPct = storeData.couponPct || 10;
-      let delLine = `₹${storeData.delMinOrder || 300}+ के ऑर्डर पर फ्री (वरना ₹${storeData.delCharge || 30})`;
-      if (storeData.delMode === 'free_all') delLine = 'सभी ऑर्डर पर बिल्कुल फ्री (₹0)';
-      else if (storeData.delMode === 'fixed_all') delLine = `₹${storeData.delCharge || 30} प्रति ऑर्डर`;
+      const isCpnOn = storeData.couponEnabled !== false && Boolean((storeData.couponCode || '').trim()) && (Number(storeData.couponPct) || 0) > 0;
+      const cCode = (storeData.couponCode || 'PRAGYA10').trim().toUpperCase();
+      const cPct = Number(storeData.couponPct) || 0;
+
+      let delOfferLine = '';
+      if (storeData.delMode === 'free_all') {
+        delOfferLine = 'सभी ऑर्डर पर फ्री होम डिलीवरी';
+      } else if (storeData.delMode === 'free_above' && (Number(storeData.delMinOrder) || 0) > 0) {
+        delOfferLine = `₹${storeData.delMinOrder}+ के ऑर्डर पर फ्री होम डिलीवरी`;
+      }
+
+      const customOffer = (storeData.offerText || '').trim();
+      const g = storeData.freeGiftOffer;
+      const buyP = g ? (storeData.products || []).find(p => p.id == g.buyProdId) : null;
+      const freeP = g ? (storeData.products || []).find(p => p.id == g.freeProdId) : null;
+      const comboGiftLine = (g && g.enabled && buyP && freeP)
+        ? `कॉम्बो / खास ऑफर: ${g.buyQty} × ${buyP.name} (${buyP.unit}) खरीदने पर ${g.freeQty} × ${freeP.name} (${freeP.unit}) बिल्कुल फ्री!`
+        : '';
+
+      const offerParts = [];
+      if (customOffer) offerParts.push(customOffer);
+      else if (isCpnOn) offerParts.push(`🎁 कूपन ${cCode} पर ${cPct}% छूट`);
+      if (comboGiftLine) offerParts.push(`✨ ${comboGiftLine}`);
+      if (delOfferLine) offerParts.push(`🚚 ${delOfferLine}`);
+
+      const combinedOfferStr = offerParts.length ? offerParts.join(' • ') : 'ताज़ी देशी व प्राकृतिक उपज सीधे खेत से';
+
+      const waOfferLines = [
+        customOffer ? customOffer : (isCpnOn ? `🎁 *ऑफर:* कूपन *${cCode}* से ${cPct}% छूट` : ''),
+        comboGiftLine ? `✨ *${comboGiftLine}*` : '',
+        delOfferLine ? `🚚 *होम डिलीवरी:* ${delOfferLine}` : ''
+      ].filter(Boolean);
+      const waOfferBlock = waOfferLines.length ? waOfferLines.join('\n') + '\n\n' : '';
 
       if (!waEl.dataset.edited) {
         waEl.value =
-`🌱 *प्रज्ञा भूमि प्राकृतिक फार्म* (मेरु BSF, हजारीबाग)
-अब ताज़ी देशी सब्जी, साग, फल, अनाज, दाल, सलाद, मसाला व अचार सीधे खेत से घर बैठे मंगाएं!
-
-🎁 *ऑफर:* कूपन कोड *${cCode}* से ${cPct}% छूट
-🚚 *होम डिलीवरी:* ${delLine}
-📲 *ऑनलाइन ऑर्डर व ऐप लिंक:* ${STORE_URL}
-📞 *WhatsApp / कॉल:* 8210481088`;
+`🌱 *प्रज्ञा भूमि प्राकृतिक फार्म* (मेरु BSF, हजारीबाग)\n` +
+`अब ताज़ी देशी सब्जी, साग, फल, अनाज, दाल, सलाद, मसाला व अचार सीधे खेत से घर बैठे मंगाएं!\n\n` +
+`${waOfferBlock}` +
+`📲 *ऑनलाइन ऑर्डर व ऐप लिंक:* ${STORE_URL}\n` +
+`📞 *WhatsApp / कॉल:* 8210481088`;
       }
+
+      const fbOfferBlock = offerParts.length
+        ? offerParts.map(o => `${o}`).join('\n') + '\n'
+        : '';
 
       if (!fbEl.dataset.edited) {
         fbEl.value =
-`खेत की शुद्ध व प्राकृतिक उपज अब आपके फोन पर! 🌿
-प्रज्ञा भूमि प्राकृतिक फार्म (मेरु BSF, हजारीबाग) से ताज़ी सब्जी, साग, फल, अनाज, दाल, मसाला और अचार आसानी से ऑर्डर करें।
-
-✅ बिना केमिकल / प्राकृतिक खेती
-🎁 कूपन ${cCode} पर ${cPct}% छूट
-🚚 होम डिलीवरी: ${delLine}
-📲 यहाँ देखें और ऐप इंस्टॉल करें: ${STORE_URL}
-📞 संपर्क: 8210481088
-
-#PragyaBhoomi #NaturalFarming #Hazaribagh #Meru #OrganicProduce`;
+`खेत की शुद्ध व प्राकृतिक उपज अब आपके फोन पर! 🌿\n` +
+`प्रज्ञा भूमि प्राकृतिक फार्म (मेरु BSF, हजारीबाग) से ताज़ी सब्जी, साग, फल, अनाज, दाल, मसाला और अचार आसानी से ऑर्डर करें।\n\n` +
+`✅ बिना केमिकल / प्राकृतिक खेती\n` +
+`${fbOfferBlock}` +
+`📲 यहाँ देखें और ऐप इंस्टॉल करें: ${STORE_URL}\n` +
+`📞 संपर्क: 8210481088\n\n` +
+`#PragyaBhoomi #NaturalFarming #Hazaribagh #Meru #OrganicProduce`;
       }
 
       if (!posterEl.dataset.edited) {
         posterEl.value =
-`【 पोस्टर / बैनर की रूपरेखा 】
-• ऊपरी हेडिंग: प्रज्ञा भूमि प्राकृतिक फार्म — मेरु (BSF), हजारीबाग
-• मुख्य नारा: खेत की ताज़ी व प्राकृतिक उपज — अब सीधे आपके द्वार!
-• उत्पाद सूची: ताज़ी सब्जी • साग • फल • अनाज • दाल • सलाद • मसाला • घर का अचार
-• मुख्य आकर्षण: कूपन कोड ${cCode} पर ${cPct}% छूट • होम डिलीवरी: ${delLine}
-• निचली पट्टी: 📲 ऑनलाइन ऑर्डर व ऐप: ${STORE_URL} | 📞 संपर्क: 8210481088`;
+`【 पोस्टर / बैनर की रूपरेखा 】\n` +
+`• ऊपरी हेडिंग: प्रज्ञा भूमि प्राकृतिक फार्म — मेरु (BSF), हजारीबाग\n` +
+`• मुख्य नारा: खेत की ताज़ी व प्राकृतिक उपज — अब सीधे आपके द्वार!\n` +
+`• उत्पाद सूची: ताज़ी सब्जी • साग • फल • अनाज • दाल • सलाद • मसाला • घर का अचार\n` +
+`• मुख्य आकर्षण: ${combinedOfferStr}\n` +
+`• निचली पट्टी: 📲 ऑनलाइन ऑर्डर व ऐप: ${STORE_URL} | 📞 संपर्क: 8210481088`;
       }
     }
 
