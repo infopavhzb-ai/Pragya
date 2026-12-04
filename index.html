@@ -136,6 +136,73 @@
     .btn-dl-card { background: #fef08a; color: #713f12; border: 1px solid #facc15; padding: 11px 8px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
 
     .offer-strip { background: linear-gradient(90deg, #fef08a, #fde047); color: #713f12; margin: 10px 14px 6px; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; border: 1px solid #facc15; }
+
+    .daily-special-card {
+      position: relative;
+      margin: 10px 14px 8px;
+      padding: 13px 14px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 55%, #fde68a 100%);
+      border: 2px solid #f59e0b;
+      box-shadow: 0 5px 16px rgba(245, 158, 11, 0.22);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .daily-special-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: -120%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+      animation: dscShimmer 3.6s infinite;
+      pointer-events: none;
+    }
+    @keyframes dscShimmer {
+      0% { left: -120%; }
+      55%, 100% { left: 160%; }
+    }
+    .dsc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .dsc-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #78350f;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dsc-badge {
+      background: #dc2626;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.2px;
+    }
+    .dsc-body {
+      font-size: 13px;
+      font-weight: 800;
+      color: #14532d;
+      line-height: 1.42;
+    }
+    .dsc-sub {
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #92400e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
     .delivery-pill-bar { background: #dcfce7; color: #14532d; margin: 6px 14px 4px; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; border: 1px solid #86efac; }
     .cat-bar { position: sticky; top: 0; z-index: 40; background: var(--bg); padding: 10px 14px; display: flex; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--border); }
     .cat-pill { background: #fff; border: 1px solid var(--border); padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; color: #374151; white-space: nowrap; cursor: pointer; }
@@ -336,7 +403,17 @@
   <div class="offer-strip" id="offerBanner">🎁 कूपन PRAGYA10 पर 10% छूट • ₹300+ पर होम डिलीवरी फ्री (वरना ₹50)</div>
 
   <div class="delivery-pill-bar" id="deliveryRuleBanner">🚚 होम डिलीवरी: ₹300+ के ऑर्डर पर फ्री (वरना ₹50)</div>
-  <div class="delivery-pill-bar" id="freeGiftBanner" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;">🎉 खास ऑफर: 10 × देसी लाल आलू खरीदने पर 1 × हरी पत्तेदार मूली बिल्कुल फ्री!</div>
+  <div class="daily-special-card" id="freeGiftBanner" onclick="document.getElementById('checkoutSection').scrollIntoView({behavior:'smooth'})">
+    <div class="dsc-top">
+      <span class="dsc-title">✨ आज क्या है खास आपके लिए</span>
+      <span class="dsc-badge" id="dscDateTag">TODAY SPECIAL</span>
+    </div>
+    <div class="dsc-body" id="freeGiftBannerText">10 × देसी लाल आलू (1 किलो) खरीदने पर 1 × हरी पत्तेदार मूली (1 किलो) बिल्कुल फ्री!</div>
+    <div class="dsc-sub">
+      <span>🎁 टोकरी में शर्त पूरी होते ही फ्री सामान अपने-आप जुड़ेगा</span>
+      <span>ऑर्डर करें →</span>
+    </div>
+  </div>
 
   <div class="cat-bar" id="catBar"><button class="cat-pill active" onclick="selectCat('all', this)">सभी उत्पाद</button><button class="cat-pill " onclick="selectCat('organic_only', this)">🌿 100% ऑर्गेनिक</button><button class="cat-pill " onclick="selectCat('saag', this)">🌿 साग</button><button class="cat-pill " onclick="selectCat('sabji', this)">🥬 सब्जी</button><button class="cat-pill " onclick="selectCat('fruit', this)">🍎 फल</button><button class="cat-pill " onclick="selectCat('salad', this)">🥗 सलाद</button><button class="cat-pill " onclick="selectCat('grain', this)">🌾 अनाज</button><button class="cat-pill " onclick="selectCat('dal', this)">🫘 दाल</button><button class="cat-pill " onclick="selectCat('masala', this)">🌶️ मसाला</button><button class="cat-pill " onclick="selectCat('achar', this)">🫙 अचार</button><button class="cat-pill " onclick="selectCat('other', this)">🍯 अन्य उत्पाद</button></div>
 
@@ -2671,13 +2748,23 @@ ${isCpnOn ? `
         dTypeSel.options[0].text = `🚚 होम डिलीवरी (₹${storeData.delMinOrder}+ पर फ्री, वरना ₹${storeData.delCharge})`;
       }
       const gBar = document.getElementById('freeGiftBanner');
+      const gTxt = document.getElementById('freeGiftBannerText');
+      const gDate = document.getElementById('dscDateTag');
       if (gBar) {
         const g = storeData.freeGiftOffer;
         const buyP = g ? (storeData.products || []).find(p => p.id == g.buyProdId) : null;
         const freeP = g ? (storeData.products || []).find(p => p.id == g.freeProdId) : null;
         if (g && g.enabled && buyP && freeP) {
           gBar.style.display = 'block';
-          gBar.innerText = `🎉 खास ऑफर: ${g.buyQty} × ${buyP.name} (${buyP.unit}) खरीदने पर ${g.freeQty} × ${freeP.name} (${freeP.unit}) बिल्कुल फ्री!`;
+          if (gDate) {
+            try {
+              const nowD = new Date();
+              gDate.innerText = nowD.toLocaleDateString('hi-IN', { day: '2-digit', month: 'short' }) + ' • खास';
+            } catch (e) { gDate.innerText = 'TODAY SPECIAL'; }
+          }
+          const msg = `${g.buyQty} × ${buyP.name} (${buyP.unit}) खरीदने पर ${g.freeQty} × ${freeP.name} (${freeP.unit}) बिल्कुल फ्री!`;
+          if (gTxt) gTxt.innerText = msg;
+          else gBar.innerText = msg;
         } else {
           gBar.style.display = 'none';
         }
