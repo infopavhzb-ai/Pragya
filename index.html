@@ -192,6 +192,17 @@
       color: #14532d;
       line-height: 1.42;
     }
+    .dsc-cta-bold {
+      font-weight: 900;
+      font-size: 12.5px;
+      color: #ffffff;
+      background: #14532d;
+      padding: 4px 10px;
+      border-radius: 9px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(20, 83, 45, 0.25);
+    }
+
     .dsc-sub {
       margin-top: 5px;
       font-size: 11px;
@@ -403,15 +414,15 @@
   <div class="offer-strip" id="offerBanner">🎁 कूपन PRAGYA10 पर 10% छूट • ₹300+ पर होम डिलीवरी फ्री (वरना ₹50)</div>
 
   <div class="delivery-pill-bar" id="deliveryRuleBanner">🚚 होम डिलीवरी: ₹300+ के ऑर्डर पर फ्री (वरना ₹50)</div>
-  <div class="daily-special-card" id="freeGiftBanner" onclick="document.getElementById('checkoutSection').scrollIntoView({behavior:'smooth'})">
+  <div class="daily-special-card" id="freeGiftBanner" onclick="handleSpecialBoxClick()">
     <div class="dsc-top">
       <span class="dsc-title">✨ आज क्या है खास आपके लिए</span>
       <span class="dsc-badge" id="dscDateTag">TODAY SPECIAL</span>
     </div>
     <div class="dsc-body" id="freeGiftBannerText">10 × देसी लाल आलू (1 किलो) खरीदने पर 1 × हरी पत्तेदार मूली (1 किलो) बिल्कुल फ्री!</div>
     <div class="dsc-sub">
-      <span>🎁 टोकरी में शर्त पूरी होते ही फ्री सामान अपने-आप जुड़ेगा</span>
-      <span>ऑर्डर करें →</span>
+      <span>🎁 टोकरी में सामान जोड़ें (अन्य सब्जियां भी साथ जोड़ें), शर्त पूरी होते ही फ्री सामान जुड़ेगा</span>
+      <span class="dsc-cta-bold">ऑर्डर करें →</span>
     </div>
   </div>
 
@@ -2897,6 +2908,28 @@ ${isCpnOn ? `
         appliedDiscountPct = 0;
       }
       updateBill();
+    }
+
+    function handleSpecialBoxClick() {
+      const g = storeData.freeGiftOffer;
+      if (g && g.enabled) {
+        const buyProd = (storeData.products || []).find(p => p.id == g.buyProdId);
+        if (buyProd) {
+          if (buyProd.stock === false || (buyProd.stockQty !== undefined && buyProd.stockQty <= 0)) {
+            alert(`⚠️ माफ़ करें, "${buyProd.name}" अभी स्टॉक में उपलब्ध नहीं है।`);
+            return;
+          }
+          const curQty = cart[buyProd.id] || 0;
+          const maxStock = (buyProd.stockQty !== undefined) ? buyProd.stockQty : (curQty + 1);
+          if (curQty < maxStock) {
+            cart[buyProd.id] = curQty + 1;
+            renderProducts();
+            updateBill();
+          }
+        }
+      }
+      const co = document.getElementById('checkoutSection');
+      if (co) co.scrollIntoView({ behavior: 'smooth' });
     }
 
     function getQualifiedFreeGift() {
