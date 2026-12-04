@@ -2686,47 +2686,52 @@
       const cCode = (storeData.couponCode || 'PRAGYA10').trim().toUpperCase();
       const cPct = Number(storeData.couponPct) || 0;
 
-      let delLine = `₹${storeData.delMinOrder || 300}+ के ऑर्डर पर फ्री (वरना ₹${storeData.delCharge || 50})`;
-      if (storeData.delMode === 'free_all') delLine = 'सभी ऑर्डर पर बिल्कुल फ्री (₹0)';
-      else if (storeData.delMode === 'fixed_all') delLine = `₹${storeData.delCharge || 50} प्रति ऑर्डर`;
+      // डिलीवरी पर केवल ऑफर हो तो ही दिखे; कोई चार्ज हो तो बिल्कुल न दिखे
+      let delOfferLine = '';
+      if (storeData.delMode === 'free_all') {
+        delOfferLine = 'सभी ऑर्डर पर फ्री होम डिलीवरी';
+      } else if (storeData.delMode === 'free_above' && (Number(storeData.delMinOrder) || 0) > 0) {
+        delOfferLine = `₹${storeData.delMinOrder}+ के ऑर्डर पर फ्री होम डिलीवरी`;
+      }
 
       const customOffer = (storeData.offerText || '').trim();
       const g = storeData.freeGiftOffer;
       const buyP = g ? (storeData.products || []).find(p => p.id == g.buyProdId) : null;
       const freeP = g ? (storeData.products || []).find(p => p.id == g.freeProdId) : null;
-      const giftLine = (g && g.enabled && buyP && freeP)
-        ? `${g.buyQty} × ${buyP.name} (${buyP.unit}) खरीदने पर ${g.freeQty} × ${freeP.name} (${freeP.unit}) बिल्कुल फ्री!`
+      const comboGiftLine = (g && g.enabled && buyP && freeP)
+        ? `कॉम्बो / खास ऑफर: ${g.buyQty} × ${buyP.name} (${buyP.unit}) खरीदने पर ${g.freeQty} × ${freeP.name} (${freeP.unit}) बिल्कुल फ्री!`
         : '';
 
       const offerParts = [];
       if (customOffer) offerParts.push(customOffer);
       else if (isCpnOn) offerParts.push(`🎁 कूपन ${cCode} पर ${cPct}% छूट`);
-      if (giftLine) offerParts.push(`✨ आज का खास: ${giftLine}`);
-      offerParts.push(`🚚 होम डिलीवरी: ${delLine}`);
+      if (comboGiftLine) offerParts.push(`✨ ${comboGiftLine}`);
+      if (delOfferLine) offerParts.push(`🚚 ${delOfferLine}`);
 
-      const combinedOfferStr = offerParts.join(' • ');
+      const combinedOfferStr = offerParts.length ? offerParts.join(' • ') : 'ताज़ी देशी व प्राकृतिक उपज सीधे खेत से';
       offerBox.innerText = combinedOfferStr;
 
       const waOfferLines = [
         customOffer ? customOffer : (isCpnOn ? `🎁 ऑफर: कूपन *${cCode}* पर ${cPct}% छूट` : ''),
-        giftLine ? `✨ आज क्या है खास: ${giftLine}` : '',
-        `🚚 होम डिलीवरी: ${delLine}`
+        comboGiftLine ? `✨ ${comboGiftLine}` : '',
+        delOfferLine ? `🚚 ${delOfferLine}` : ''
       ].filter(Boolean);
-      const waOfferBlock = waOfferLines.join(String.fromCharCode(10));
+      const waOfferBlock = waOfferLines.length ? waOfferLines.join(String.fromCharCode(10)) + String.fromCharCode(10) : '';
 
       waBody.innerText =
         `🌱 *प्रज्ञा भूमि प्राकृतिक फार्म* (मेरु BSF, हजारीबाग)\n` +
         `ताज़ी देशी सब्जी, साग, फल, अनाज, दाल, सलाद, मसाला व अचार सीधे खेत से घर बैठे मंगाएं!\n\n` +
-        `${waOfferBlock}\n` +
+        `${waOfferBlock}` +
         `📲 ऑनलाइन ऑर्डर व ऐप लिंक: ${STORE_URL}\n` +
         `📞 WhatsApp / कॉल: 8210481088`;
 
+      const fbOfferLine = offerParts.length ? `• ऑफर: ${combinedOfferStr}\n` : '';
       fbPosterBody.innerText =
         `खेत की शुद्ध व प्राकृतिक उपज अब आपके फोन पर! 🌿\n` +
         `प्रज्ञा भूमि प्राकृतिक फार्म (मेरु BSF, हजारीबाग) से ताज़ी सब्जी, साग, फल, अनाज, दाल, मसाला और अचार ऑर्डर करें।\n\n` +
         `【 पोस्टर रूपरेखा 】\n` +
         `• हेडिंग: प्रज्ञा भूमि प्राकृतिक फार्म — मेरु (BSF), हजारीबाग\n` +
-        `• ऑफर व डिलीवरी: ${combinedOfferStr}\n` +
+        `${fbOfferLine}` +
         `• लिंक: ${STORE_URL} | संपर्क: 8210481088\n` +
         `#PragyaBhoomi #NaturalFarming #Hazaribagh #Meru`;
     }
