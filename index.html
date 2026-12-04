@@ -2240,29 +2240,30 @@
         <h4>🚚 होम डिलीवरी चार्ज एवं ऑफर सेटिंग</h4>
         <div class="field">
           <label>डिलीवरी नियम चुनें</label>
-          <select id="admDelMode">
+          <select id="admDelMode" onchange="syncDeliveryFields()">
             <option value="free_all">सभी ऑर्डर पर बिल्कुल फ्री डिलीवरी (₹0)</option>
             <option value="fixed_all">सभी ऑर्डर पर फिक्स डिलीवरी चार्ज लगेगा</option>
             <option value="free_above">तय राशि (Min Order) से ऊपर फ्री, वरना चार्ज</option>
           </select>
         </div>
-        <div class="admin-grid-2">
-          <div class="field">
+        <div class="admin-grid-2" id="admDelInputsGrid">
+          <div class="field" id="admDelChargeWrap">
             <label>डिलीवरी चार्ज (₹ में)</label>
             <input type="number" id="admDelCharge">
           </div>
-          <div class="field">
+          <div class="field" id="admDelMinWrap">
             <label>कितने ₹ से ऊपर फ्री?</label>
             <input type="number" id="admDelMinOrder">
           </div>
         </div>
+        <div id="admDelModeHint" style="font-size:11.5px;color:#14532d;background:#dcfce7;padding:7px 10px;border-radius:8px;margin-bottom:10px;font-weight:700;"></div>
         <div class="field">
           <label>ऑफर पट्टी का संदेश</label>
           <input type="text" id="admOfferText">
         </div>
         <div class="field">
           <label>🎁 कूपन कोड सुविधा (चालू / बंद करें)</label>
-          <select id="admCouponEnabled">
+          <select id="admCouponEnabled" onchange="syncCouponAdminFields()">
             <option value="on">✅ चालू (ON) — ग्राहकों को कूपन चुनने का विकल्प दिखे</option>
             <option value="off">❌ बंद (OFF) — बिना कूपन के ऑर्डर जाएं</option>
           </select>
@@ -2938,6 +2939,33 @@ ${isCpnOn ? `
       return String(storeData.adminPin || DEFAULT_ADMIN_PIN || "8488").trim();
     }
 
+    function syncDeliveryFields() {
+      const modeEl = document.getElementById('admDelMode');
+      const chargeWrap = document.getElementById('admDelChargeWrap');
+      const minWrap = document.getElementById('admDelMinWrap');
+      const gridEl = document.getElementById('admDelInputsGrid');
+      const hintEl = document.getElementById('admDelModeHint');
+      if (!modeEl || !chargeWrap || !minWrap || !hintEl) return;
+
+      const mode = modeEl.value;
+      if (mode === 'free_all') {
+        chargeWrap.style.display = 'none';
+        minWrap.style.display = 'none';
+        if (gridEl) gridEl.style.display = 'none';
+        hintEl.innerText = '✅ सभी ऑर्डर पर डिलीवरी चार्ज ₹0 (फ्री) रहेगा। अतिरिक्त बॉक्स की ज़रूरत नहीं है।';
+      } else if (mode === 'fixed_all') {
+        chargeWrap.style.display = 'block';
+        minWrap.style.display = 'none';
+        if (gridEl) { gridEl.style.display = 'grid'; gridEl.style.gridTemplateColumns = '1fr'; }
+        hintEl.innerText = '✅ हर ऑर्डर पर ऊपर लिखा फिक्स डिलीवरी चार्ज (₹) लगेगा। "कितने ₹ से ऊपर फ्री?" छिपा दिया गया है।';
+      } else {
+        chargeWrap.style.display = 'block';
+        minWrap.style.display = 'block';
+        if (gridEl) { gridEl.style.display = 'grid'; gridEl.style.gridTemplateColumns = '1fr 1fr'; }
+        hintEl.innerText = '✅ तय राशि (Min Order) से अधिक के ऑर्डर पर डिलीवरी फ्री होगी, उससे कम पर तय चार्ज लगेगा।';
+      }
+    }
+
     function openAdmin() {
       const entered = prompt('🔐 एडमिन पासवर्ड / PIN दर्ज करें:');
       if (entered === null) return;
@@ -2950,8 +2978,9 @@ ${isCpnOn ? `
       document.getElementById('admDelMode').value = storeData.delMode || 'free_all';
       document.getElementById('admDelCharge').value = storeData.delCharge || 0;
       document.getElementById('admDelMinOrder').value = storeData.delMinOrder || 0;
+      syncDeliveryFields();
       document.getElementById('admOfferText').value = storeData.offerText || '';
-      if (document.getElementById('admCouponEnabled')) document.getElementById('admCouponEnabled').value = (storeData.couponEnabled === false) ? 'off' : 'on';
+      if (document.getElementById('admCouponEnabled')) { document.getElementById('admCouponEnabled').value = (storeData.couponEnabled === false) ? 'off' : 'on'; syncCouponAdminFields(); }
       document.getElementById('admCouponCode').value = storeData.couponCode || '';
       document.getElementById('admCouponPct').value = storeData.couponPct || 0;
       if (document.getElementById('admPayOptionMode')) document.getElementById('admPayOptionMode').value = storeData.payOptionMode || 'both';
@@ -2964,6 +2993,18 @@ ${isCpnOn ? `
     function closeAdmin() {
       const box = document.getElementById('adminBox');
       if (box) box.style.display = 'none';
+    }
+
+    function syncCouponAdminFields() {
+      const enEl = document.getElementById('admCouponEnabled');
+      const codeEl = document.getElementById('admCouponCode');
+      const pctEl = document.getElementById('admCouponPct');
+      if (!enEl || !codeEl || !pctEl) return;
+      const isOff = enEl.value === 'off';
+      codeEl.disabled = isOff;
+      pctEl.disabled = isOff;
+      codeEl.style.opacity = isOff ? '0.55' : '1';
+      pctEl.style.opacity = isOff ? '0.55' : '1';
     }
 
     function changeAdminPassword() {
